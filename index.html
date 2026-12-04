@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<title>STUDY-GOTCHI · 수찬이의 스터디고치</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --shell: #1e3a5f;
+    --shell-light: #2b5284;
+    --shell-dark: #132640;
+    --lcd-bg: #c6d8b3;
+    --lcd-dark: #1f2d16;
+    --lcd-mid: #536b42;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+    --purple: #c084fc;
+    --card: #18253d;
+    --card2: #213252;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  input, textarea, select { user-select: text; }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; justify-content: center;
+    min-height: 100dvh;
+  }
+  .app {
+    width: 100%; max-width: 480px;
+    min-height: 100dvh;
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, #0f172a 0%, #162238 100%);
+    position: relative;
+  }
+
+  .px-canvas {
+    image-rendering: -moz-crisp-edges;
+    image-rendering: -webkit-crisp-edges;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Top Bar */
+  .topbar {
+    padding: 10px 14px 8px;
+    background: rgba(15, 23, 42, 0.96);
+    border-bottom: 1.5px solid #263859;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 900; font-size: 14px; color: #fff;
+  }
+  .brand-tag {
+    background: var(--gold); color: #1c1300;
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+  }
+  .top-stats { display: flex; align-items: center; gap: 6px; }
+  .stat-pill {
+    background: #1e2d4a; border: 1px solid #334b78;
+    padding: 4px 9px; border-radius: 99px;
+    font-size: 12px; font-weight: 800; color: var(--gold);
+  }
+  .stat-pill.food { color: var(--green); }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: #1e2d4a; border: 1px solid #334b78;
+    color: #e2e8f0; font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .badge-dot {
+    position: absolute; top: -3px; right: -3px;
+    background: var(--red); color: #fff;
+    font-size: 9px; font-weight: 900;
+    min-width: 15px; height: 15px; border-radius: 99px;
+    display: flex; align-items: center; justify-content: center; padding: 0 3px;
+  }
+
+  .main { flex: 1; padding: 11px 13px 86px; overflow-y: auto; }
+
+  /* Retro Tamagotchi Shell */
+  .tama-shell {
+    background: linear-gradient(145deg, var(--shell-light) 0%, var(--shell) 55%, var(--shell-dark) 100%);
+    border: 3px solid #4c82c4;
+    border-radius: 34px 34px 42px 42px;
+    padding: 12px 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45), inset 0 2px 5px rgba(255,255,255,0.22);
+    position: relative;
+  }
+  .tama-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 7px; padding: 0 6px;
+  }
+  .tama-logo {
+    font-size: 11px; font-weight: 900; letter-spacing: 1.5px;
+    color: #bae6fd; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .golden-chip {
+    font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 99px;
+    background: rgba(15, 23, 42, 0.55); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2);
+  }
+  .golden-chip.active {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    color: #1c1200; border-color: #fff;
+    animation: pulseGlow 1.5s infinite;
+  }
+  @keyframes pulseGlow { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+
+  /* LCD Screen */
+  .lcd-bezel {
+    background: #182232;
+    border-radius: 18px;
+    padding: 7px;
+    border: 2px solid #0f172a;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.7);
+  }
+  .lcd-screen {
+    background: var(--lcd-bg);
+    border-radius: 11px;
+    padding: 7px 9px;
+    color: var(--lcd-dark);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid #8ea37b;
+  }
+  .lcd-screen.color-mode {
+    background: linear-gradient(180deg, #1b2e4b 0%, #243e63 100%);
+    color: #f8fafc;
+    border-color: #38bdf8;
+  }
+  .lcd-top-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 900; margin-bottom: 4px;
+  }
+  .lcd-mid {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .lcd-canvas-wrap {
+    width: 120px; height: 104px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.06); border-radius: 8px;
+  }
+  .lcd-screen.color-mode .lcd-canvas-wrap { background: rgba(255,255,255,0.07); }
+  .lcd-info { flex: 1; min-width: 0; }
+  .pet-name-row { font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .stage-tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 5px;
+    background: var(--lcd-dark); color: var(--lcd-bg);
+  }
+  .lcd-screen.color-mode .stage-tag { background: var(--gold); color: #1c1300; }
+  .gauges { font-size: 11px; font-weight: 800; margin: 4px 0; line-height: 1.45; }
+  .pet-speech {
+    font-size: 11px; font-weight: 800;
+    background: rgba(255,255,255,0.45);
+    padding: 4px 7px; border-radius: 7px;
+    line-height: 1.3;
+  }
+  .lcd-screen.color-mode .pet-speech { background: rgba(15, 23, 42, 0.55); color: #e2e8f0; }
+
+  /* 3 Physical Buttons */
+  .tama-buttons {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-top: 11px; padding: 0 10px;
+  }
+  .phy-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .phy-btn {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fde047, #eab308 70%, #ca8a04 100%);
+    border: 3px solid #fef08a;
+    box-shadow: 0 4px 0 #854d0e, 0 6px 10px rgba(0,0,0,0.4);
+    font-weight: 900; font-size: 14px; color: #422006;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .phy-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #854d0e; }
+  .phy-btn.btn-a { background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7 75%, #0369a1 100%); border-color: #bae6fd; color: #fff; box-shadow: 0 4px 0 #075985, 0 6px 10px rgba(0,0,0,0.4); }
+  .phy-btn.btn-c { background: radial-gradient(circle at 35% 30%, #fda4af, #e11d48 75%, #be123c 100%); border-color: #fecdd3; color: #fff; box-shadow: 0 4px 0 #881337, 0 6px 10px rgba(0,0,0,0.4); }
+  .phy-label { font-size: 10.5px; font-weight: 800; color: #e0f2fe; }
+
+  /* Game Pass Banner */
+  .game-pass {
+    background: linear-gradient(135deg, #1e293b 0%, #26354f 100%);
+    border: 1.5px solid #3b527a;
+    border-radius: 15px; padding: 11px 13px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .game-pass.unlocked {
+    background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+    border-color: var(--green);
+  }
+  .gp-bar { width: 100%; height: 7px; background: #0f172a; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .gp-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 0.3s ease; }
+
+  /* Section & Task Cards */
+  .sec-head {
+    font-size: 13px; font-weight: 900; color: var(--accent);
+    margin: 10px 0 7px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sec-head.overdue { color: var(--red); }
+
+  .task-card {
+    background: var(--card); border: 1.5px solid #283c63;
+    border-radius: 14px; padding: 11px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .task-card.overdue-card { border-color: rgba(248, 113, 113, 0.65); background: #261b2e; }
+  .task-card.waiting-card { border-color: var(--gold); background: #262436; }
+  .task-card.done-card { border-color: rgba(52, 211, 153, 0.45); background: #142b33; opacity: 0.82; }
+
+  .t-title { font-size: 14px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .t-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .t-tag {
+    font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+    background: rgba(56, 189, 248, 0.16); color: var(--accent);
+  }
+  .t-tag.gold { background: rgba(251, 191, 36, 0.2); color: var(--gold); }
+  .t-tag.red { background: rgba(248, 113, 113, 0.2); color: var(--red); }
+  .t-tag.green { background: rgba(52, 211, 153, 0.2); color: var(--green); }
+
+  .t-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .btn-sm {
+    border: none; border-radius: 9px; padding: 8px 10px;
+    font-size: 11.5px; font-weight: 900; cursor: pointer;
+  }
+  .btn-proof { background: var(--accent); color: #061326; }
+  .btn-hint { background: #24385c; color: #e2e8f0; border: 1px solid #3c588c; }
+  .btn-wait { background: rgba(251, 191, 36, 0.2); color: var(--gold); border: 1px solid var(--gold); }
+  .btn-done { background: rgba(52, 211, 153, 0.2); color: var(--green); }
+
+  /* Encyclopedia (도감) Grid */
+  .dex-line-card {
+    background: var(--card); border: 1.5px solid #2b416b;
+    border-radius: 16px; padding: 12px; margin-bottom: 11px;
+  }
+  .dex-line-card.legend {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #212442 0%, #2d2547 100%);
+  }
+  .dex-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .dex-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .dex-slot {
+    background: #101a2e; border: 1.5px solid #283c63;
+    border-radius: 11px; padding: 7px 4px; text-align: center; cursor: pointer;
+  }
+  .dex-slot.unlocked { border-color: var(--green); background: #132c36; }
+  .dex-slot.legend-slot.unlocked { border-color: var(--gold); background: #2c243b; }
+  .dex-slot-name { font-size: 10.5px; font-weight: 800; color: #cbd5e1; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dex-slot.unlocked .dex-slot-name { color: #fff; }
+
+  /* Schedule Table */
+  .sched-card {
+    background: var(--card); border: 1px solid #283c63;
+    border-radius: 14px; padding: 11px 12px; margin-bottom: 8px;
+  }
+
+  /* Bottom Nav */
+  .nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: #0d1526; border-top: 1.5px solid #253759;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    z-index: 30;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 4px; font-size: 11px; font-weight: 800; cursor: pointer; border-radius: 10px;
+  }
+  .nav-btn span.ico { font-size: 18px; }
+  .nav-btn.active { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+
+  /* Modals & Full Overlays */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(6, 11, 23, 0.88);
+    z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 400px; max-height: 88dvh; overflow-y: auto;
+    background: #18253d; border: 2px solid var(--accent);
+    border-radius: 20px; padding: 18px 16px; text-align: center;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 19px; color: var(--gold); }
+  .modal-sub { font-size: 12.5px; color: #cbd5e1; margin-bottom: 12px; line-height: 1.45; }
+  .modal-btn {
+    width: 100%; padding: 12px; border: none; border-radius: 12px;
+    background: var(--accent); color: #061326; font-size: 14px; font-weight: 900; cursor: pointer;
+    margin-top: 6px;
+  }
+  .modal-btn.sec { background: #263859; color: #e2e8f0; }
+  .modal-btn.green { background: var(--green); color: #05261b; }
+  .modal-btn.gold { background: var(--gold); color: #1c1300; }
+
+  /* Parent Easy Input Form */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 10px; text-align: left; }
+  .preset-chip {
+    background: #223454; border: 1.5px solid #395587; color: #e2e8f0;
+    padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .preset-chip.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #fff; }
+  .form-input {
+    width: 100%; background: #0f172a; border: 1.5px solid #334b78;
+    color: #fff; border-radius: 10px; padding: 10px 11px;
+    font-size: 13px; margin-bottom: 8px; outline: none;
+  }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+  /* AI Hint Box */
+  .hint-step-box {
+    background: #0f172a; border: 1.5px solid #334b78;
+    border-radius: 12px; padding: 12px; text-align: left;
+    margin: 10px 0; font-size: 13px; line-height: 1.55; color: #f1f5f9;
+  }
+  .proof-preview {
+    max-width: 100%; max-height: 180px; border-radius: 10px;
+    border: 1.5px solid #3b5587; margin: 8px auto; display: block;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <span>👾 STUDY-GOTCHI</span>
+      <span class="brand-tag">수찬</span>
+    </div>
+    <div class="top-stats">
+      <div class="stat-pill">💰 <span id="ptText">0</span>P</div>
+      <div class="stat-pill food">🍙 <span id="foodText">0</span> · 🌟 <span id="goldFoodText">0</span></div>
+      <button class="icon-btn" title="부모님 확인 & 숙제 등록" onclick="openParentModal()">
+        ⚙️
+        <span class="badge-dot" id="pendingBadge" style="display:none;">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="main" id="mainView"></div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('home', this)"><span class="ico">🥚</span><span>다마고치</span></button>
+    <button class="nav-btn" onclick="switchTab('dex', this)"><span class="ico">📖</span><span>펫 도감</span></button>
+    <button class="nav-btn" onclick="switchTab('sched', this)"><span class="ico">📅</span><span>주간시간표</span></button>
+    <button class="nav-btn" onclick="openAiHintModal()"><span class="ico">🤖</span><span>AI 힌트</span></button>
+  </div>
+</div>
+
+<!-- 공통 모달 -->
+<div class="modal-bg" id="appModal">
+  <div class="modal" id="appModalContent"></div>
+</div>
+
+<script>
+// ================= 4종 펫 진화 트리 (16x16 도트 스프라이트 · 도감 그림자 지원) =================
+const PET_LINES = [
+  {
+    id: "turtle", name: "꼬부기 라인", rarity: "normal", unlockText: "기본 알",
+    stages: [
+      { id: "t0", name: "물방울 알", stageName: "알 (1일차)", desc: "촉촉한 물방울 무늬가 있는 알. 첫날 숙제를 마치면 부화합니다!",
+        pal: { C: "#1e3a8a", M: "#38bdf8", L: "#e0f2fe", E: "#0f172a", R: "#fbbf24" },
+        grid: [
+          "......CCCC......",
+          "....CCLLLLCC....",
+          "...CLLLLLLLLC...",
+          "..CLLMMLLMMLLC..",
+          "..CLMMMMMMMMLC..",
+          ".CLMMLLLLLLMMLC.",
+          ".CLMLLMMMMLLMLC.",
+          ".CLMLMMMMMMLMLC.",
+          ".CLMMLLLLLLMMLC.",
+          ".CLMMMMMMMMMMLC.",
+          "..CLMMLLLLMMLLC.",
+          "..CLLLLLLLLLLC..",
+          "...CCLLLLLLCC...",
+          ".....CCCCCC.....",
+          "................",
+          "................"
+        ]
+      },
+      { id: "t1", name: "꼬마 거북", stageName: "유아기 (2~3일차)", desc: "아장아장 걷는 귀여운 아기 거북이. 공부할 때마다 등껍질이 단단해져요.",
+        pal: { C: "#0f172a", M: "#38bdf8", L: "#fef08a", E: "#0f172a", R: "#b45309" },
+        grid: [
+          "....CCCCC.......",
+          "...CMMMMMC......",
+          "..CMEEMMMMC.....",
+          "..CMMMMMMMCC....",
+          "..CLLLLLLCRRC...",
+          "...CCCCCCRRRRCC.",
+          "....CLLLLRRRRRRC",
+          "...CMLLLLRRRRRRC",
+          "..CMMCLLLCCCCCCC",
+          "..CCC.CLLLC.....",
+          ".....CMMCCMC....",
+          ".....CCC.CCC....",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      { id: "t2", name: "단단 등껍질 거북", stageName: "성장기 (4~5일차)", desc: "멋진 등껍질과 꼬리가 자라난 성장기 거북! 어려운 수학 문제도 거뜬해요.",
+        pal: { C: "#0f172a", M: "#0284c7", L: "#fde047", E: "#ffffff", R: "#92400e" },
+        grid: [
+          "...CCCCCC.......",
+          "..CMMMMMMC......",
+          ".CMEEMMMMMCC....",
+          ".CMMMMMMMMCRRC..",
+          ".CLLLLLLLLRRRRCC",
+          "..CCCCCCCCRRRRRC",
+          ".CMMCLLLLLRRRRRC",
+          "CMMMCLLLLLRRRRRC",
+          "CCCC.CLLLLCCCCCC",
+          "....CMMMCCMMCC..",
+          "...CMMMMC.CMMMC.",
+          "...CCCCC..CCCCC.",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      { id: "t3", name: "쌍대포 바다거북", stageName: "완전체 (6~7일차)", desc: "등껍질에 물대포를 장착한 바다의 수호거북! 일주일 숙제 완주의 증거입니다.",
+        pal: { C: "#0f172a", M: "#0369a1", L: "#fef08a", E: "#ef4444", R: "#94a3b8" },
+        grid: [
+          "......CC...CC...",
+          "..CCCCC.C.CRRC..",
+          ".CMMMMMCCCRRRCC.",
+          "CMEEMMMMCRRRRRRC",
+          "CMMMMMMMCCCCCCCC",
+          "CLLLLLLLLRRRRRRC",
+          ".CCCCCCCCRRRRRRC",
+          "CMMMCLLLLRRRRRRC",
+          "CMMMCLLLLLCCCCCC",
+          "CCCC.CLLLLLLCC..",
+          "....CMMMMCCMMMC.",
+          "...CMMMMMC.CMMMC",
+          "...CCCCCC..CCCCC",
+          "................",
+          "................",
+          "................"
+        ]
+      }
+    ]
+  },
+  {
+    id: "chick", name: "삐약이 라인", rarity: "normal", unlockText: "기본 알",
+    stages: [
+      { id: "c0", name: "노란 별빛 알", stageName: "알 (1일차)", desc: "따뜻한 온기가 느껴지는 노란 알. 첫날 미션을 완수하면 깨어납니다!",
+        pal: { C: "#78350f", M: "#fbbf24", L: "#fef9c3", E: "#0f172a", R: "#f97316" },
+        grid: [
+          "......CCCC......",
+          "....CCLLLLCC....",
+          "...CLLLLLLLLC...",
+          "..CLLMLLLLMMLLC.",
+          "..CLMMMLLMMMMLC.",
+          ".CLMMMMRRMMMMLC.",
+          ".CLMMMRRRRMMMLC.",
+          ".CLMMMMRRMMMMLC.",
+          ".CLMMMMMMMMMMLC.",
+          ".CLLMMMMMMMMLLC.",
+          "..CLLMMMMMMLLC..",
+          "..CLLLLLLLLLLC..",
+          "...CCLLLLLLCC...",
+          ".....CCCCCC.....",
+          "................",
+          "................"
+        ]
+      },
+      { id: "c1", name: "삐약 병아리", stageName: "유아기 (2~3일차)", desc: "머리 위 솜털이 귀여운 병아리. 아침 자투리 시간에 부지런히 움직여요.",
+        pal: { C: "#0f172a", M: "#facc15", L: "#fef08a", E: "#0f172a", R: "#f97316" },
+        grid: [
+          "......CC........",
+          ".....CMMC.......",
+          "....CMMMMC......",
+          "...CMEEMMMCC....",
+          "..CMMMMMMMRRCC..",
+          "..CMMMMMMMRRCC..",
+          "...CLLLLLLCC....",
+          "..CMLLLLLLMC....",
+          "..CMLLLLLLMC....",
+          "...CLLLLLLC.....",
+          "....CCCCCC......",
+          "....CR..CR......",
+          "...CRR..CRR.....",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      { id: "c2", name: "꼬꼬 파이터", stageName: "성장기 (4~5일차)", desc: "붉은 벼슬과 날개가 돋아난 씩씩한 파이터! 밀린 숙제도 단숨에 해치워요.",
+        pal: { C: "#0f172a", M: "#f97316", L: "#fde047", E: "#ffffff", R: "#ef4444" },
+        grid: [
+          ".....CRRC.......",
+          "....CRRRRC......",
+          "...CMMMMMMC.....",
+          "..CMEEMMMMLLCC..",
+          "..CMMMMMMMLLLCC.",
+          "...CLLLLLLCCCC..",
+          "..CMMLLLLLMMC...",
+          ".CMMMLLLLLMMMC..",
+          ".CMMCLLLLLCMMC..",
+          "..CC.CLLLC.CC...",
+          ".....CLLLC......",
+          "....CRR.CRR.....",
+          "...CRRR.CRRR....",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      { id: "c3", name: "불꽃 피닉스", stageName: "완전체 (6~7일차)", desc: "타오르는 황금 날개를 펼친 전설의 불새! 일주일 연속 성실함의 상징입니다.",
+        pal: { C: "#0f172a", M: "#ef4444", L: "#fde047", E: "#38bdf8", R: "#f97316" },
+        grid: [
+          "....CRRRRC......",
+          "...CRLLLLRC.....",
+          "..CMMEEMMMLLCC..",
+          ".CCMMMMMMMLLLCC.",
+          "CRRCCLLLLLLCCC..",
+          "CRRRCLLLLLLCRRC.",
+          "CRRR.CLLLLCRRRRC",
+          ".CC..CLLLLCRRRRC",
+          "....CMLLLLCCRCC.",
+          "....CMMLLMMC....",
+          "....CRR..CRR....",
+          "...CRRR..CRRR...",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      }
+    ]
+  },
+  {
+    id: "fox", name: "⚡ [레전드] 번개 여우", rarity: "legend", unlockText: "해금 조건: 1주 완주 1회 또는 3일 연속 출석",
+    stages: [
+      { id: "f0", name: "스파크 번개 알", stageName: "레전드 알 (1일차)", desc: "짜릿한 번개 무늬가 빛나는 레전드 알!",
+        pal: { C: "#1e1b4b", M: "#facc15", L: "#fef9c3", E: "#0f172a", R: "#38bdf8" },
+        grid: [
+          "......CCCC......",
+          "....CCLLLLCC....",
+          "...CLLRLLLLLC...",
+          "..CLLRRLLLLLLC..",
+          "..CLRRRMMMMMLC..",
+          ".CLMMRRRMMMMMLC.",
+          ".CLMMMRRRMMMMLC.",
+          ".CLMMMMRRMMMMLC.",
+          ".CLMMMMRMMMMMLC.",
+          ".CLMMMMMMMMMMLC.",
+          "..CLMMMMMMMMLLC.",
+          "..CLLLLLLLLLLC..",
+          "...CCLLLLLLCC...",
+          ".....CCCCCC.....",
+          "................",
+          "................"
+        ]
+      },
+      { id: "f1", name: "꼬마 전기여우", stageName: "레전드 유아기", desc: "큰 귀와 번개 꼬리를 가진 레전드 아기 여우!",
+        pal: { C: "#0f172a", M: "#facc15", L: "#ffffff", E: "#0f172a", R: "#38bdf8" },
+        grid: [
+          "..CC........CC..",
+          ".CMMC......CMMC.",
+          ".CMMMC....CMMMC.",
+          "..CMMMCCCCMMMC..",
+          "..CMEEMMMMEEMC..",
+          "..CMMMMRRMMMMC..",
+          "...CLLLLLLLLC...",
+          "...CMLLLLLLMC.CC",
+          "...CMLLLLLLMC.CR",
+          "....CLLLLLLC.CRR",
+          "....CMMCCMMC.CC.",
+          "....CCC..CCC....",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      { id: "f2", name: "번개 꼬리여우", stageName: "레전드 성장기", desc: "온몸에서 황금 스파크가 튀는 민첩한 여우!",
+        pal: { C: "#0f172a", M: "#eab308", L: "#fef9c3", E: "#ef4444", R: "#38bdf8" },
+        grid: [
+          ".CCC........CCC.",
+          "CRMMC......CMMRC",
+          "CMMMMC....CMMMMC",
+          ".CMMMMCCCCMMMMC.",
+          ".CMEEMMMMMMEEMC.",
+          "..CMMMMMMMMMMC..",
+          "..CLLLLLLLLLLC..",
+          ".CMMLLLLLLLLMMC.",
+          ".CMMCLLLLLLCCRR.",
+          "..CC.CMMMMC.CRRC",
+          ".....CM..MC.CC..",
+          "....CCC..CCC....",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      { id: "f3", name: "썬더 라이트닝 폭스", stageName: "레전드 완전체", desc: "하늘의 번개를 다루는 전설의 수호신! 최고난도 문제도 두렵지 않아요.",
+        pal: { C: "#0f172a", M: "#facc15", L: "#ffffff", E: "#38bdf8", R: "#60a5fa" },
+        grid: [
+          "CRCC........CCRC",
+          "CRMMC......CMMRC",
+          "CMMMMC.CC.CMMMMC",
+          ".CMMMMCRRCCMMMC.",
+          ".CMEEMMMMMMEEMC.",
+          "..CMMMMMMMMMMC..",
+          ".CLLLLLLLLLLLLCC",
+          "CMMMLLLLLLLLMRRC",
+          "CMMCLLLLLLLLCRRC",
+          "CCC.CMMMMMMC.CRC",
+          "....CMM..MMC.CC.",
+          "...CCCC..CCCC...",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      }
+    ]
+  },
+  {
+    id: "dragon", name: "👑 [레전드] 스카이 드래곤", rarity: "legend", unlockText: "해금 조건: 완전체 2마리 달성 또는 골든타임 5회",
+    stages: [
+      { id: "d0", name: "신비한 용의 알", stageName: "레전드 알 (1일차)", desc: "에메랄드와 황금 비늘이 감싸고 있는 전설의 드래곤 알!",
+        pal: { C: "#064e3b", M: "#10b981", L: "#a7f3d0", E: "#0f172a", R: "#fbbf24" },
+        grid: [
+          "......CCCC......",
+          "....CCLLLLCC....",
+          "...CLLRLLRLLLC..",
+          "..CLLRRLLRRLLLC.",
+          "..CLMMMMMMMMMLC.",
+          ".CLMMMRRRRMMMMLC",
+          ".CLMMRRRRRRMMMLC",
+          ".CLMMMRRRRMMMMLC",
+          ".CLMMMMMMMMMMLC.",
+          ".CLLMMMMMMMMLLC.",
+          "..CLLMMMMMMLLC..",
+          "..CLLLLLLLLLLC..",
+          "...CCLLLLLLCC...",
+          ".....CCCCCC.....",
+          "................",
+          "................"
+        ]
+      },
+      { id: "d1", name: "알껍질 아기용", stageName: "레전드 유아기", desc: "작은 뿔과 날개가 돋아난 귀여운 아기 드래곤!",
+        pal: { C: "#0f172a", M: "#10b981", L: "#fde047", E: "#0f172a", R: "#f97316" },
+        grid: [
+          "....CC....CC....",
+          "...CRRC..CRRC...",
+          "....CMMMMMMC....",
+          "...CMEEMMMMEC...",
+          "...CMMMMMMMMC...",
+          "....CLLLLLLC....",
+          "..CCCMLLLLMC....",
+          ".CRRCLLLLLLMC...",
+          "..CC.CLLLLLLC...",
+          ".....CMMCCMMC...",
+          "....CMMMC.CMMC..",
+          "....CCCC..CCCC..",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      { id: "d2", name: "창공 와이번", stageName: "레전드 성장기", desc: "넓은 날개를 펴고 하늘을 연습하는 청년 드래곤!",
+        pal: { C: "#0f172a", M: "#059669", L: "#fef08a", E: "#ef4444", R: "#fbbf24" },
+        grid: [
+          "....CC....CC....",
+          "...CRRC..CRRC...",
+          "....CMMMMMMC....",
+          "...CMEEMMMMEC...",
+          "CCCCCMMMMMMCCCCC",
+          "CRRRCCLLLLCCRRRC",
+          "CRRRCLLLLLLCRRRC",
+          ".CCC.CLLLLLC.CC.",
+          ".....CLLLLLC....",
+          "....CMMMCCMMMC..",
+          "...CMMMMC.CMMMC.",
+          "...CCCCC..CCCCC.",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      },
+      { id: "d3", name: "메가 스카이 드래곤", stageName: "레전드 완전체", desc: "황금 왕관과 거대한 날개를 가진 하늘의 제왕 드래곤!",
+        pal: { C: "#0f172a", M: "#047857", L: "#fde047", E: "#38bdf8", R: "#f59e0b" },
+        grid: [
+          "...CR..CR..CR...",
+          "...CRRRRRRRRC...",
+          "....CMMMMMMC....",
+          "...CMEEMMMMEC...",
+          "CCCCCMMMMMMCCCCC",
+          "CRRRRCLLLLCRRRRC",
+          "CRRRRCLLLLCRRRRC",
+          "CRRR.CLLLLLC.RRC",
+          ".CC..CLLLLLC..C.",
+          "....CMMMMCCMMMC.",
+          "...CMMMMMC.CMMMC",
+          "...CCCCCC..CCCCC",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      }
+    ]
+  }
+];
+
+// ================= 수찬이 실제 주간 시간표 & 교재 기본 템플릿 =================
+const WEEK_SCHEDULE = [
+  { day: 1, name: "월요일", school: "1:30 하교", academy: "3:00 해법수학 (2:30 출발)", bag: "Istory Logic, 링교재, 버스카드, 오답노트", golden: ["07:45~08:15 (등교 전)", "13:45~14:25 (해법 출발 전)"] },
+  { day: 2, name: "화요일", school: "2:20 하교", academy: "2:45 영어 · 6:00 주짓수(5:35 셔틀) · 9:00 화상", bag: "영어교재, 주짓수 도복", golden: ["07:45~08:15 (등교 전)", "16:40~17:30 (셔틀 전)", "20:30~21:00 (동생 화상 대기)"] },
+  { day: 3, name: "수요일", school: "1:30 하교", academy: "3:00 해법수학 (2:30 출발)", bag: "Istory A, 계산박사, 버스카드", golden: ["07:45~08:15 (등교 전)", "13:45~14:25 (해법 출발 전)"] },
+  { day: 4, name: "목요일", school: "1:30 하교", academy: "3:00 눈높이 · 4:00 스피치(3:40 출발) · 6:00 주짓수 · 9:00 화상", bag: "눈높이국어, 스피치노트", golden: ["07:45~08:15 (등교 전)", "13:45~14:55 (눈높이 전)", "20:30~21:00 (동생 화상 대기)"] },
+  { day: 5, name: "금요일", school: "1:30 하교", academy: "2:15 수학 · 9:00 화상", bag: "책가방: 1. 독서록", golden: ["07:45~08:15 (등교 전)", "15:30~16:30 (수학 하원 후)", "20:30~21:00 (동생 화상 대기)"] },
+  { day: 6, name: "토요일", school: "주말", academy: "9:30 그룹 · 10:30 개별", bag: "최고수준S, 주말 사회·과학", golden: ["08:30~09:15 (오전 수업 전)", "11:40~12:30 (수업 직후)"] },
+  { day: 0, name: "일요일", school: "주말", academy: "주간 마무리 & 자유시간", bag: "주간 복습", golden: ["09:30~11:00 (일요일 오전 집중)"] }
+];
+
+const DEFAULT_TEMPLATES = {
+  1: [
+    { book: "기적의 계산법", detail: "연산 하루 1바닥", deadline: "등교 전/저녁", pt: 100 },
+    { book: "영어단어", detail: "신규 단어 5개 암기", deadline: "자투리 시간", pt: 100 },
+    { book: "Istory B", detail: "4~6쪽 풀기 & 오답노트", deadline: "2:30 해법 출발 전", pt: 130 },
+    { book: "영어읽기/워크시트", detail: "본문 읽기 + 워크시트 1장", deadline: "오늘 밤까지", pt: 110 }
+  ],
+  2: [
+    { book: "기적의 계산법", detail: "연산 하루 1바닥", deadline: "등교 전/저녁", pt: 100 },
+    { book: "영어단어", detail: "신규 단어 5개 암기", deadline: "자투리 시간", pt: 100 },
+    { book: "디딤돌 5-1", detail: "진도 5문제 풀기", deadline: "5:35 셔틀 전", pt: 120 },
+    { book: "독서하기", detail: "책 읽기 20분", deadline: "화상 대기 시간", pt: 100 }
+  ],
+  3: [
+    { book: "기적의 계산법", detail: "연산 하루 1바닥", deadline: "등교 전/저녁", pt: 100 },
+    { book: "영어단어", detail: "신규 단어 5개 암기", deadline: "자투리 시간", pt: 100 },
+    { book: "Istory B", detail: "4~6쪽 풀기 & 계산박사", deadline: "2:30 해법 출발 전", pt: 130 },
+    { book: "영어읽기/워크시트", detail: "지문 2번 읽기 + 워크시트", deadline: "오늘 밤까지", pt: 110 }
+  ],
+  4: [
+    { book: "기적의 계산법", detail: "연산 하루 1바닥", deadline: "등교 전/저녁", pt: 100 },
+    { book: "영어단어", detail: "신규 단어 5개 암기", deadline: "자투리 시간", pt: 100 },
+    { book: "눈높이국어", detail: "별표 친 곳까지 완수", deadline: "3:00 눈높이 전", pt: 120 },
+    { book: "독서록 쓰기", detail: "내일 제출할 독서록 작성", deadline: "오늘 밤까지", pt: 130 }
+  ],
+  5: [
+    { book: "기적의 계산법", detail: "연산 하루 1바닥", deadline: "등교 전/저녁", pt: 100 },
+    { book: "디딤돌 5-1", detail: "진도 5문제 풀기", deadline: "2:15 수학 전", pt: 120 },
+    { book: "독서록 쓰기", detail: "학교 독서록 제출 완료 인증", deadline: "등교 시 제출", pt: 120 },
+    { book: "영어단어", detail: "주간 20단어 중간 점검", deadline: "화상 대기 시간", pt: 110 }
+  ],
+  6: [
+    { book: "최고수준S", detail: "링 1장 도전하기", deadline: "토요일 오후까지", pt: 150 },
+    { book: "사회", detail: "주말 사회 1단원 학습", deadline: "주말 미션", pt: 120 },
+    { book: "영어단어", detail: "주간 20단어 테스트 통과", deadline: "주말 미션", pt: 130 }
+  ],
+  0: [
+    { book: "과학", detail: "주말 과학 1단원 학습", deadline: "일요일 오후까지", pt: 120 },
+    { book: "독서하기", detail: "주말 독서 30분 & 다음주 준비", deadline: "일요일 저녁까지", pt: 110 }
+  ]
+};
+
+const BOOK_PRESETS = [
+  "Istory B", "최고수준S", "디딤돌 5-1", "기적의 계산법",
+  "눈높이국어", "영어단어", "영어읽기/워크시트", "사회", "과학", "독서하기", "독서록 쓰기"
+];
+
+const DEFAULT_STATE = {
+  points: 100,
+  food: 2,
+  goldFood: 1,
+  petLine: "turtle",
+  petDay: 1,
+  hunger: 4,
+  happy: 4,
+  poopCount: 0,
+  unlockedStages: ["t0", "t1", "c0", "c1"],
+  graduatedPets: [],
+  goldenCount: 0,
+  streakDays: 1,
+  lastDate: null,
+  lcdColorMode: true,
+  forceGoldenTest: false,
+  templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
+  tasks: [],
+  hintLogs: [],
+  geminiKey: "",
+  firebaseUrl: ""
+};
+
+let state = loadState();
+let currentTab = "home";
+let selectedPresetBook = "Istory B";
+
+function getTodayStr(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("study_gotchi_suchan_v1");
+    if (!raw) {
+      const init = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      init.lastDate = getTodayStr();
+      init.tasks = buildDailyTasksForDate(init, new Date());
+      return init;
+    }
+    const p = JSON.parse(raw);
+    const merged = {
+      ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+      ...p,
+      templates: p.templates || JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
+      tasks: p.tasks || [],
+      unlockedStages: p.unlockedStages || ["t0", "t1", "c0", "c1"],
+      graduatedPets: p.graduatedPets || []
+    };
+    rolloverDayIfNeeded(merged);
+    return merged;
+  } catch (e) {
+    const fallback = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    fallback.lastDate = getTodayStr();
+    fallback.tasks = buildDailyTasksForDate(fallback, new Date());
+    return fallback;
+  }
+}
+
+function buildDailyTasksForDate(st, dateObj) {
+  const dow = dateObj.getDay();
+  const dStr = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+  const list = st.templates[dow] || [];
+  return list.map((tpl, idx) => ({
+    id: `${dStr}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+    dateStr: dStr,
+    isOverdue: false,
+    book: tpl.book,
+    detail: tpl.detail,
+    deadline: tpl.deadline,
+    pt: tpl.pt || 100,
+    status: "todo",
+    golden: false,
+    photo: null,
+    note: "",
+    parentMsg: ""
+  }));
+}
+
+function rolloverDayIfNeeded(st) {
+  const today = getTodayStr();
+  if (!st.lastDate) {
+    st.lastDate = today;
+    if (st.tasks.length === 0) st.tasks = buildDailyTasksForDate(st, new Date());
+    return;
+  }
+  if (st.lastDate === today) return;
+
+  const unfinished = st.tasks.filter(t => t.status !== "done");
+  unfinished.forEach(t => { t.isOverdue = true; });
+
+  if (unfinished.length > 0) {
+    st.poopCount = Math.min(3, (st.poopCount || 0) + 1);
+    st.hunger = Math.max(1, (st.hunger || 4) - 1);
+    st.happy = Math.max(1, (st.happy || 4) - 1);
+    st.streakDays = 0;
+  } else {
+    st.streakDays = (st.streakDays || 0) + 1;
+  }
+
+  const todayNew = buildDailyTasksForDate(st, new Date());
+  st.tasks = [...unfinished, ...todayNew];
+  st.lastDate = today;
+}
+
+function saveState() {
+  try { localStorage.setItem("study_gotchi_suchan_v1", JSON.stringify(state)); } catch (e) {}
+  syncToFirebaseIfConfigured();
+}
+
+async function syncToFirebaseIfConfigured() {
+  if (!state.firebaseUrl) return;
+  try {
+    const url = state.firebaseUrl.replace(/\/$/, "") + "/suchan_gotchi.json";
+    await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state)
+    });
+  } catch (e) {}
+}
+
+async function pullFromFirebase() {
+  if (!state.firebaseUrl) { alert("설정에서 클라우드 주소를 먼저 입력해 주세요."); return; }
+  try {
+    const url = state.firebaseUrl.replace(/\/$/, "") + "/suchan_gotchi.json";
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data && data.tasks) {
+      state = { ...state, ...data };
+      localStorage.setItem("study_gotchi_suchan_v1", JSON.stringify(state));
+      renderMain();
+      alert("✅ 최신 숙제·승인 상태를 불러왔습니다!");
+    }
+  } catch (e) {
+    alert("불러오기 실패: 인터넷 연결과 주소를 확인해 주세요.");
+  }
+}
+
+function checkGoldenTime() {
+  if (state.forceGoldenTest) return { active: true, label: "⚡ 골든타임 ON (+50P)" };
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const dow = now.getDay();
+
+  if (mins >= 450 && mins <= 505) return { active: true, label: "⚡ 아침 골든타임 (+50P)" };
+  if ((dow === 1 || dow === 3) && mins >= 810 && mins <= 875) return { active: true, label: "⚡ 오후 골든타임 (+50P)" };
+  if (dow === 4 && mins >= 810 && mins <= 900) return { active: true, label: "⚡ 오후 골든타임 (+50P)" };
+  if ((dow === 2 || dow === 4) && ((mins >= 990 && mins <= 1055) || (mins >= 1230 && mins <= 1265))) {
+    return { active: true, label: "⚡ 틈새 골든타임 (+50P)" };
+  }
+  if (dow === 5 && ((mins >= 920 && mins <= 995) || (mins >= 1230 && mins <= 1265))) {
+    return { active: true, label: "⚡ 오후 골든타임 (+50P)" };
+  }
+  if ((dow === 0 || dow === 6) && mins >= 510 && mins <= 750) {
+    return { active: true, label: "⚡ 주말 오전 골든타임 (+50P)" };
+  }
+  return { active: false, label: "일반 시간대" };
+}
+
+function getStageIndexFromDay(day) {
+  if (day <= 1) return 0;
+  if (day <= 3) return 1;
+  if (day <= 5) return 2;
+  return 3;
+}
+
+function getCurrentPetStage() {
+  const line = PET_LINES.find(l => l.id === state.petLine) || PET_LINES[0];
+  const stIdx = getStageIndexFromDay(state.petDay);
+  return { line, stage: line.stages[stIdx], stIdx };
+}
+
+function isLineUnlocked(lineId) {
+  if (lineId === "turtle" || lineId === "chick") return true;
+  if (lineId === "fox") return state.graduatedPets.length >= 1 || state.streakDays >= 3;
+  if (lineId === "dragon") return state.graduatedPets.length >= 2 || state.goldenCount >= 5;
+  return false;
+}
+
+let audioCtx = null;
+function playBeep(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type === "btn") {
+      osc.frequency.setValueAtTime(660, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.09);
+    } else if (type === "win") {
+      [523, 659, 784, 1046].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.09));
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      osc.start(now); osc.stop(now + 0.43);
+    }
+  } catch (e) {}
+}
+
+function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 0) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const ox = Math.floor((canvas.width - 16 * scale) / 2);
+  const oy = Math.floor((canvas.height - 16 * scale) / 2) + bobOffset;
+
+  for (let r = 0; r < 16; r++) {
+    for (let c = 0; c < 16; c++) {
+      const ch = stageObj.grid[r][c];
+      if (ch === ".") continue;
+      if (silhouette) {
+        ctx.fillStyle = "#1e293b";
+      } else {
+        ctx.fillStyle = stageObj.pal[ch] || "#ffffff";
+      }
+      ctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
+    }
+  }
+
+  if (silhouette) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = `900 ${Math.max(12, scale * 4)}px Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("?", canvas.width / 2, canvas.height / 2);
+  }
+}
+
+let petAnimTimer = null;
+let petFrame = 0;
+
+function startPetAnimation() {
+  clearInterval(petAnimTimer);
+  const renderStep = () => {
+    petFrame++;
+    const canvas = document.getElementById("lcdPetCanvas");
+    if (!canvas) return;
+    const { stage } = getCurrentPetStage();
+    const bob = petFrame % 2 === 0 ? 0 : -3;
+    drawPetSprite(canvas, stage, 5, false, bob);
+
+    if (state.poopCount > 0) {
+      const ctx = canvas.getContext("2d");
+      ctx.font = "16px Arial";
+      ctx.fillText("💩", canvas.width - 22, canvas.height - 8);
+    }
+  };
+  renderStep();
+  petAnimTimer = setInterval(renderStep, 550);
+}
+
+function showModal(html) {
+  document.getElementById("appModalContent").innerHTML = html;
+  document.getElementById("appModal").classList.add("show");
+}
+function closeModal() {
+  document.getElementById("appModal").classList.remove("show");
+}
+
+function renderHeader() {
+  document.getElementById("ptText").textContent = state.points.toLocaleString();
+  document.getElementById("foodText").textContent = state.food;
+  document.getElementById("goldFoodText").textContent = state.goldFood;
+  const waitingCnt = state.tasks.filter(t => t.status === "waiting").length;
+  const badge = document.getElementById("pendingBadge");
+  if (waitingCnt > 0) {
+    badge.style.display = "flex";
+    badge.textContent = waitingCnt;
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (el) el.classList.add("active");
+  renderMain();
+}
+
+function renderMain() {
+  renderHeader();
+  const box = document.getElementById("mainView");
+  if (currentTab === "home") renderHomeTab(box);
+  else if (currentTab === "dex") renderDexTab(box);
+  else if (currentTab === "sched") renderSchedTab(box);
+}
+
+function pressBtnA() {
+  playBeep("btn");
+  state.lcdColorMode = !state.lcdColorMode;
+  saveState();
+  renderMain();
+}
+
+function pressBtnB() {
+  playBeep("btn");
+  if (state.goldFood > 0) {
+    state.goldFood--;
+    state.hunger = Math.min(5, state.hunger + 2);
+    state.happy = Math.min(5, state.happy + 2);
+    saveState();
+    renderMain();
+    showModal(`
+      <h2>🌟 황금 무지개 열매 냠냠!</h2>
+      <div class="modal-sub">자투리 골든타임 특식을 먹고 기분이 최고조에 달했습니다!<br>배부름 +2 · 기분 +2 상승!</div>
+      <button class="modal-btn gold" onclick="closeModal()">좋아!</button>
+    `);
+  } else if (state.food > 0) {
+    state.food--;
+    state.hunger = Math.min(5, state.hunger + 1);
+    state.happy = Math.min(5, state.happy + 1);
+    saveState();
+    renderMain();
+    showModal(`
+      <h2>🍙 맛있는 간식 냠냠!</h2>
+      <div class="modal-sub">숙제를 해내서 얻은 간식을 맛있게 먹었습니다!<br>배부름 +1 · 기분 +1 상승!</div>
+      <button class="modal-btn" onclick="closeModal()">좋아!</button>
+    `);
+  } else {
+    showModal(`
+      <h2>🍙 먹이가 없어요!</h2>
+      <div class="modal-sub">아래 숙제 리스트에서 공부를 완료하고 인증하면<br>간식(🍙)과 황금열매(🌟)가 생깁니다!</div>
+      <button class="modal-btn" onclick="closeModal()">숙제하러 가기</button>
+    `);
+  }
+}
+
+function pressBtnC() {
+  playBeep("btn");
+  const overdueLeft = state.tasks.filter(t => t.isOverdue && t.status === "todo").length;
+  if (state.poopCount > 0) {
+    if (overdueLeft > 0) {
+      showModal(`
+        <h2>💩 아직 청소할 수 없어요!</h2>
+        <div class="modal-sub"><strong>어제 못 한 숙제(${overdueLeft}개)</strong>를 먼저 인증해야<br>응가(💩)를 치우고 펫이 다시 자랄 수 있어요!</div>
+        <button class="modal-btn" onclick="closeModal()">어제 숙제부터 하기</button>
+      `);
+      return;
+    }
+    state.poopCount = 0;
+    state.happy = Math.min(5, state.happy + 1);
+    saveState();
+    renderMain();
+    showModal(`
+      <h2>✨ 반짝반짝 청소 완료!</h2>
+      <div class="modal-sub">어제 밀린 숙제를 모두 해결하고 깨끗하게 청소했습니다!</div>
+      <button class="modal-btn green" onclick="closeModal()">확인</button>
+    `);
+  } else {
+    openPetSelectModal();
+  }
+}
+
+function openPetSelectModal() {
+  showModal(`
+    <h2>🥚 키울 알 선택하기</h2>
+    <div class="modal-sub">1주일(7일) 동안 숙제를 완주하면 완전체로 진화하고 도감에 등록됩니다!</div>
+    ${PET_LINES.map(line => {
+      const unlocked = isLineUnlocked(line.id);
+      const isCur = state.petLine === line.id;
+      return `
+        <div style="background:#0f172a;border:1.5px solid ${isCur?'var(--gold)':'#2d436e'};border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="text-align:left;">
+            <strong style="font-size:14px;color:${line.rarity==='legend'?'var(--gold)':'#fff'};">${line.name}</strong>
+            <div style="font-size:11px;color:var(--muted);">${unlocked ? line.stages[0].desc : line.unlockText}</div>
+          </div>
+          ${unlocked
+            ? `<button class="btn-sm ${isCur?'btn-done':'btn-proof'}" onclick="selectPetLine('${line.id}')">${isCur?'육성중':'선택'}</button>`
+            : `<span style="font-size:11px;color:var(--muted);">🔒 잠김</span>`
+          }
+        </div>
+      `;
+    }).join("")}
+    <button class="modal-btn sec" onclick="closeModal()">닫기</button>
+  `);
+}
+
+function selectPetLine(lineId) {
+  state.petLine = lineId;
+  state.petDay = 1;
+  state.hunger = 4;
+  state.happy = 4;
+  const firstId = PET_LINES.find(l => l.id === lineId).stages[0].id;
+  if (!state.unlockedStages.includes(firstId)) {
+    state.unlockedStages.push(firstId);
+  }
+  saveState();
+  closeModal();
+  renderMain();
+}
+
+function renderHomeTab(box) {
+  const { line, stage } = getCurrentPetStage();
+  const golden = checkGoldenTime();
+  const hearts = "♥".repeat(state.hunger) + "♡".repeat(5 - state.hunger);
+  const stars = "★".repeat(state.happy) + "☆".repeat(5 - state.happy);
+
+  const overdueTasks = state.tasks.filter(t => t.isOverdue && t.status !== "done");
+  const todayTasks = state.tasks.filter(t => !t.isOverdue || t.status === "done");
+  const totalCount = state.tasks.length;
+  const completedOrWaiting = state.tasks.filter(t => t.status === "done" || t.status === "waiting").length;
+  const approvedCount = state.tasks.filter(t => t.status === "done").length;
+  const passPct = totalCount > 0 ? Math.round((completedOrWaiting / totalCount) * 100) : 100;
+  const isGameUnlocked = totalCount > 0 && approvedCount === totalCount;
+
+  let speech = "";
+  if (state.poopCount > 0) speech = "💩 어제 못 한 숙제 때문에 배가 아파요! 숙제하고 [C]청소 눌러줘!";
+  else if (golden.active) speech = "⚡ 지금 자투리 골든타임! 지금 인증하면 +50P에 황금열매(🌟) 줘요!";
+  else if (isGameUnlocked) speech = "🎉 오늘 미션 100% 승인 완료! 게임 30분 입장권이 열렸어요!";
+  else if (state.hunger <= 2) speech = "🍙 배가 고파요~ 숙제 1개만 끝내고 간식 주세요!";
+  else speech = `DAY ${state.petDay}/7 성장 중! 오늘 숙제 다 하면 한 단계 더 커요!`;
+
+  let html = `
+    <div class="tama-shell">
+      <div class="tama-header">
+        <span class="tama-logo">STUDY-GOTCHI · DAY ${state.petDay}/7</span>
+        <span class="golden-chip ${golden.active ? 'active' : ''}">${golden.label}</span>
+      </div>
+      <div class="lcd-bezel">
+        <div class="lcd-screen ${state.lcdColorMode ? 'color-mode' : ''}">
+          <div class="lcd-top-row">
+            <span>${line.name}</span>
+            <span>${state.streakDays}일 연속🔥</span>
+          </div>
+          <div class="lcd-mid">
+            <div class="lcd-canvas-wrap">
+              <canvas id="lcdPetCanvas" class="px-canvas" width="110" height="96"></canvas>
+            </div>
+            <div class="lcd-info">
+              <div class="pet-name-row">
+                <span>${stage.name}</span>
+                <span class="stage-tag">${stage.stageName}</span>
+              </div>
+              <div class="gauges">
+                배부름: ${hearts}<br>
+                즐거움: ${stars}
+              </div>
+              <div class="pet-speech">${speech}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tama-buttons">
+        <div class="phy-btn-wrap">
+          <button class="phy-btn btn-a" onclick="pressBtnA()">A</button>
+          <span class="phy-label">화면모드</span>
+        </div>
+        <div class="phy-btn-wrap">
+          <button class="phy-btn" onclick="pressBtnB()">B</button>
+          <span class="phy-label">먹이주기</span>
+        </div>
+        <div class="phy-btn-wrap">
+          <button class="phy-btn btn-c" onclick="pressBtnC()">C</button>
+          <span class="phy-label">${state.poopCount > 0 ? '💩청소' : '알바꾸기'}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-pass ${isGameUnlocked ? 'unlocked' : ''}">
+      <div style="flex:1;">
+        <div style="font-size:13.5px; font-weight:900; color:#fff;">
+          ${isGameUnlocked ? '🎮 오늘의 게임 30분 입장권 발급 완료!' : `🎮 게임 입장권 목표 (${approvedCount}/${totalCount} 승인)`}
+        </div>
+        <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">
+          ${isGameUnlocked ? '엄마에게 이 화면을 보여주고 즐겁게 게임하세요!' : '어제 못 한 숙제 + 오늘 할 일을 완료하고 엄마 확인을 받으세요'}
+        </div>
+        <div class="gp-bar"><div class="gp-fill" style="width:${passPct}%;"></div></div>
+      </div>
+      <div style="font-size:26px;">${isGameUnlocked ? '🏆' : '🔒'}</div>
+    </div>
+  `;
+
+  if (overdueTasks.length > 0) {
+    html += `<div class="sec-head overdue"><span>🔥 어제 못 한 숙제 (먼저 끝내기!)</span><span>${overdueTasks.length}개 남음</span></div>`;
+    overdueTasks.forEach(t => { html += renderTaskCardHtml(t); });
+  }
+
+  const dowName = WEEK_SCHEDULE.find(w => w.day === new Date().getDay()).name;
+  html += `
+    <div class="sec-head">
+      <span>📌 오늘(${dowName}) 해야 할 미션</span>
+      <span style="color:var(--gold); cursor:pointer;" onclick="openQuickAddModal()">+ 숙제 추가</span>
+    </div>
+  `;
+  todayTasks.forEach(t => { html += renderTaskCardHtml(t); });
+
+  box.innerHTML = html;
+  startPetAnimation();
+}
+
+function renderTaskCardHtml(t) {
+  let cardCls = "";
+  let statusBadge = "";
+  let btnHtml = "";
+
+  if (t.status === "done") {
+    cardCls = "done-card";
+    statusBadge = `<span class="t-tag green">✅ 승인완료 (+${t.pt}P)</span>`;
+    btnHtml = `<button class="btn-sm btn-done" onclick="viewTaskDetail('${t.id}')">완료됨</button>`;
+  } else if (t.status === "waiting") {
+    cardCls = "waiting-card";
+    statusBadge = `<span class="t-tag gold">⏳ 엄마 확인중</span>`;
+    btnHtml = `<button class="btn-sm btn-wait" onclick="viewTaskDetail('${t.id}')">대기중</button>`;
+  } else {
+    cardCls = t.isOverdue ? "overdue-card" : "";
+    statusBadge = t.isOverdue
+      ? `<span class="t-tag red">어제 이월</span>`
+      : `<span class="t-tag">${t.deadline}</span>`;
+    btnHtml = `
+      <button class="btn-sm btn-hint" onclick="openAiHintModal('${t.book} - ${t.detail}')">💡힌트</button>
+      <button class="btn-sm btn-proof" onclick="openProofModal('${t.id}')">📸인증</button>
+    `;
+  }
+
+  return `
+    <div class="task-card ${cardCls}">
+      <div style="flex:1; min-width:0;">
+        <div class="t-title">
+          <span>${t.book}</span>
+          ${statusBadge}
+          ${t.golden ? `<span class="t-tag gold">⚡골든타임</span>` : ""}
+        </div>
+        <div class="t-meta">${t.detail} · 기본 ${t.pt}P</div>
+        ${t.parentMsg ? `<div style="font-size:11px; color:var(--gold); margin-top:3px;">💌 엄마: ${t.parentMsg}</div>` : ""}
+      </div>
+      <div class="t-actions">${btnHtml}</div>
+    </div>
+  `;
+}
+
+let pendingProofDataUrl = null;
+
+function openProofModal(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  pendingProofDataUrl = null;
+  const golden = checkGoldenTime();
+
+  showModal(`
+    <h2>📸 숙제 완료 인증하기</h2>
+    <div class="modal-sub">
+      <strong>${t.book}</strong> (${t.detail})<br>
+      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 사진이나 메모를 올려 엄마에게 보내세요."}
+    </div>
+    <input type="file" accept="image/*" capture="environment" id="proofFile" style="display:none;" onchange="handleProofFile(this)">
+    <button class="modal-btn sec" style="margin-bottom:8px;" onclick="document.getElementById('proofFile').click()">📷 숙제 사진 찍기 / 앨범 선택</button>
+    <img id="proofImgPreview" class="proof-preview" style="display:none;">
+    <input type="text" id="proofNoteInput" class="form-input" placeholder="한줄 메모 (예: 다 풀고 채점까지 했어요!)">
+    <button class="modal-btn green" onclick="submitProof('${t.id}')">🚀 엄마에게 인증 보내기</button>
+    <button class="modal-btn sec" onclick="closeModal()">취소</button>
+  `);
+}
+
+function handleProofFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 420;
+      const scale = Math.min(1, maxW / img.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      pendingProofDataUrl = c.toDataURL("image/jpeg", 0.65);
+      const prev = document.getElementById("proofImgPreview");
+      if (prev) { prev.src = pendingProofDataUrl; prev.style.display = "block"; }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitProof(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const golden = checkGoldenTime();
+  const note = (document.getElementById("proofNoteInput")?.value || "").trim();
+
+  t.status = "waiting";
+  t.golden = golden.active;
+  t.photo = pendingProofDataUrl;
+  t.note = note || "완료 인증합니다!";
+
+  if (golden.active) {
+    state.goldFood++;
+    state.goldenCount++;
+  } else {
+    state.food++;
+  }
+
+  saveState();
+  playBeep("win");
+  closeModal();
+  renderMain();
+  showModal(`
+    <h2>🎉 인증 전송 완료!</h2>
+    <div class="modal-sub">
+      엄마에게 인증샷을 보냈습니다!<br>
+      즉시 보상으로 <strong>${golden.active ? '🌟 황금 무지개 열매 +1' : '🍙 간식 +1'}</strong>을 얻었어요!<br>
+      [B] 버튼을 눌러 펫에게 먹여주세요!
+    </div>
+    <button class="modal-btn" onclick="closeModal()">확인</button>
+  `);
+}
+
+function viewTaskDetail(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  showModal(`
+    <h2>📋 ${t.book}</h2>
+    <div class="modal-sub">${t.detail}<br>메모: ${t.note || "없음"}</div>
+    ${t.photo ? `<img src="${t.photo}" class="proof-preview">` : ""}
+    ${t.parentMsg ? `<div style="color:var(--gold);font-weight:800;margin:8px 0;">💌 엄마 코멘트: ${t.parentMsg}</div>` : ""}
+    <button class="modal-btn" onclick="closeModal()">닫기</button>
+  `);
+}
+
+// ================= 탭 2: 펫 도감 (그림자 실루엣 & 레전드 해금) =================
+function renderDexTab(box) {
+  const totalStages = PET_LINES.length * 4;
+  const unlockedCount = state.unlockedStages.length;
+
+  let html = `
+    <div class="sec-head">
+      <span>📖 스터디고치 펫 도감 (그림자를 밝혀라!)</span>
+      <span style="color:var(--gold);">${unlockedCount} / ${totalStages} 발견</span>
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+      아직 만나지 못한 동물은 <strong style="color:#fff;">그림자 실루엣</strong>으로 표시됩니다. 매일 숙제를 끝내 7일 완전체와 레전드 동물을 해금해 보세요!
+    </div>
+  `;
+
+  PET_LINES.forEach(line => {
+    const lineOpen = isLineUnlocked(line.id);
+    html += `
+      <div class="dex-line-card ${line.rarity === 'legend' ? 'legend' : ''}">
+        <div class="dex-head">
+          <strong style="font-size:14px; color:${line.rarity === 'legend' ? 'var(--gold)' : '#fff'};">${line.name}</strong>
+          <span style="font-size:11px; color:${lineOpen ? 'var(--green)' : 'var(--muted)'};">
+            ${lineOpen ? '✅ 해금됨' : `🔒 ${line.unlockText}`}
+          </span>
+        </div>
+        <div class="dex-grid">
+          ${line.stages.map(st => {
+            const isOpen = state.unlockedStages.includes(st.id);
+            return `
+              <div class="dex-slot ${isOpen ? 'unlocked' : ''} ${line.rarity === 'legend' ? 'legend-slot' : ''}"
+                   onclick="inspectDexStage('${line.id}', '${st.id}')">
+                <canvas id="dexCv_${st.id}" class="px-canvas" width="56" height="56"></canvas>
+                <div class="dex-slot-name">${isOpen ? st.name : '???'}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  });
+
+  box.innerHTML = html;
+
+  PET_LINES.forEach(line => {
+    line.stages.forEach(st => {
+      const cv = document.getElementById(`dexCv_${st.id}`);
+      const isOpen = state.unlockedStages.includes(st.id);
+      drawPetSprite(cv, st, 3, !isOpen, 0);
+    });
+  });
+}
+
+function inspectDexStage(lineId, stageId) {
+  const line = PET_LINES.find(l => l.id === lineId);
+  const st = line.stages.find(s => s.id === stageId);
+  const isOpen = state.unlockedStages.includes(stageId);
+
+  showModal(`
+    <h2>${isOpen ? st.name : '❓ 미발견 그림자 펫'}</h2>
+    <div class="modal-sub">${isOpen ? `${line.name} · ${st.stageName}` : `소속: ${line.name} · ${st.stageName}`}</div>
+    <div style="width:110px;height:110px;margin:0 auto 10px;background:#0f172a;border-radius:16px;border:2px solid ${isOpen?'var(--gold)':'#334b78'};display:flex;align-items:center;justify-content:center;">
+      <canvas id="inspectCv" class="px-canvas" width="96" height="96"></canvas>
+    </div>
+    <div style="font-size:13px; color:#e2e8f0; margin-bottom:12px;">
+      ${isOpen ? st.desc : `그림자 힌트: 알을 선택하고 <strong>${st.stageName}</strong>까지 꾸준히 숙제를 완료하면 정체가 밝혀집니다!`}
+    </div>
+    <button class="modal-btn" onclick="closeModal()">닫기</button>
+  `);
+  drawPetSprite(document.getElementById("inspectCv"), st, 5, !isOpen, 0);
+}
+
+// ================= 탭 3: 수찬이 주간 시간표 & 자투리 골든타임 =================
+function renderSchedTab(box) {
+  const todayDow = new Date().getDay();
+  let html = `
+    <div class="sec-head">
+      <span>📅 수찬 주간 계획표 & 자투리 골든타임</span>
+      <span style="color:var(--gold); cursor:pointer;" onclick="toggleTestGolden()">${state.forceGoldenTest ? '⚡테스트ON' : '시간표 기준'}</span>
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+      ⚡ 표시된 자투리 시간에 숙제를 인증하면 <strong>+50P 가산점과 황금열매(🌟)</strong>를 받습니다!
+    </div>
+  `;
+
+  WEEK_SCHEDULE.forEach(w => {
+    const isToday = w.day === todayDow;
+    html += `
+      <div class="sched-card" style="${isToday ? 'border-color:var(--accent);background:#1b2c4a;' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:14px; color:${isToday ? 'var(--accent)' : '#fff'};">${w.name} ${isToday ? '(오늘)' : ''}</strong>
+          <span style="font-size:11px; color:var(--muted);">${w.school}</span>
+        </div>
+        <div style="font-size:12px; color:#e2e8f0;">🏫 일정: ${w.academy}</div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">🎒 챙길 것: ${w.bag}</div>
+        <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;">
+          ${w.golden.map(g => `<span class="t-tag gold">⚡ ${g}</span>`).join("")}
+        </div>
+      </div>
+    `;
+  });
+
+  box.innerHTML = html;
+}
+
+function toggleTestGolden() {
+  state.forceGoldenTest = !state.forceGoldenTest;
+  saveState();
+  renderMain();
+}
+
+// ================= 🤖 AI 3단계 소크라테스 힌트 튜터 =================
+function openAiHintModal(prefill = "") {
+  showModal(`
+    <h2>🤖 AI 힌트 선생님 (정답 비밀!)</h2>
+    <div class="modal-sub">모르는 문제를 적어주면 <strong>정답 대신 푸는 힌트만 3단계</strong>로 알려줄게요!</div>
+    <input type="text" id="aiProblemInput" class="form-input" value="${prefill}" placeholder="예: 디딤돌 5-1 분수 비교 문제 / 모르는 영어 문장">
+    <div id="aiHintOutput" class="hint-step-box" style="display:none;"></div>
+    <button class="modal-btn" onclick="requestAiHint()">💡 힌트 단계별로 보기</button>
+    <button class="modal-btn sec" onclick="closeModal()">닫기</button>
+  `);
+}
+
+let builtInHintStep = 0;
+let lastHintQuery = "";
+
+async function requestAiHint() {
+  const q = (document.getElementById("aiProblemInput")?.value || "").trim();
+  if (!q) { alert("문제 내용을 간단히 적어주세요!"); return; }
+  const out = document.getElementById("aiHintOutput");
+  out.style.display = "block";
+
+  if (q !== lastHintQuery) {
+    builtInHintStep = 1;
+    lastHintQuery = q;
+  } else {
+    builtInHintStep = Math.min(3, builtInHintStep + 1);
+  }
+
+  if (state.geminiKey) {
+    out.innerHTML = "🤔 힌트를 생각하고 있어요...";
+    try {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `당신은 초등학교 4학년 남학생을 돕는 다정한 튜터입니다. 절대 정답이나 최종 계산 결과를 말하지 마세요. 문제: "${q}". 현재 ${builtInHintStep}단계 힌트만 2~3문장으로 주세요. (1단계: 문제 조건 밑줄 긋기 유도, 2단계: 핵심 개념·단위 바꾸기 힌트, 3단계: 숫자를 작게 바꾼 비슷한 예시로 식 세우기 유도)`
+            }]
+          }]
+        })
+      });
+      const data = await resp.json();
+      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (txt) {
+        out.innerHTML = `<strong>[${builtInHintStep}단계 AI 힌트]</strong><br>${txt.replace(/\n/g, "<br>")}`;
+        return;
+      }
+    } catch (e) {}
+  }
+
+  const isEng = /영어|단어|읽기|워크시트|english/i.test(q);
+  const isKo = /국어|눈높이|독서/i.test(q);
+  let msg = "";
+  if (isEng) {
+    if (builtInHintStep === 1) msg = "1️⃣ <b>[1단계 · 문장 구조 보기]</b> 먼저 문장에서 '누가(주어)'와 '무엇을 하다(동사)'에 동그라미를 쳐보자!";
+    else if (builtInHintStep === 2) msg = "2️⃣ <b>[2단계 · 시제와 힌트 단어]</b> 문장 끝에 yesterday, tomorrow, every day 같은 시간 힌트 단어가 있는지 찾아볼까?";
+    else msg = "3️⃣ <b>[3단계 · 소리 내어 읽기]</b> 아는 단어 뜻만 먼저 연결해서 우리말로 자연스럽게 뜻을 추측해 보자!";
+  } else if (isKo) {
+    if (builtInHintStep === 1) msg = "1️⃣ <b>[1단계 · 질문 핵심 찾기]</b> 문제 끝에서 '알맞은 것'을 고르라고 했는지, '알맞지 않은 것'을 고르라고 했는지 밑줄을 그어보자!";
+    else if (builtInHintStep === 2) msg = "2️⃣ <b>[2단계 · 지문 속 근거 찾기]</b> 지문에서 문제에 나온 낱말과 똑같은 단어가 있는 문장을 손가락으로 짚어보자.";
+    else msg = "3️⃣ <b>[3단계 · 연결어 확인]</b> '하지만', '그래서', '왜냐하면' 뒤에 나오는 문장에 중요한 이유가 숨어 있어!";
+  } else {
+    if (builtInHintStep === 1) msg = "1️⃣ <b>[1단계 · 구하려는 것 밑줄 긋기]</b> 문제를 천천히 다시 읽고, 조건 숫자에 동그라미, 마지막에 구하려는 것에 밑줄을 그어보자!";
+    else if (builtInHintStep === 2) msg = "2️⃣ <b>[2단계 · 단위·분모 맞추기]</b> 단위가 서로 다르거나 분모가 다르면 먼저 같게 통일해야 계산할 수 있어. 어떤 것부터 바꿀까?";
+    else msg = "3️⃣ <b>[3단계 · 작은 숫자로 바꿔보기]</b> 복잡한 숫자 대신 '사탕 10개 중 3개'처럼 아주 쉬운 숫자로 바꿔서 식을 먼저 세워보자!";
+  }
+  out.innerHTML = `${msg}<br><span style="font-size:11px;color:var(--muted);">(한 번 더 '힌트 보기'를 누르면 다음 단계 힌트가 열려요)</span>`;
+}
+
+// ================= ⚙️ 엄마 전용 관리 모드 (숙제 초간편 입력 + 원격 승인) =================
+function openParentModal() {
+  const waitingList = state.tasks.filter(t => t.status === "waiting");
+  const todoList = state.tasks.filter(t => t.status === "todo");
+
+  showModal(`
+    <h2>⚙️ 엄마 관리 & 숙제 입력</h2>
+    <div class="modal-sub">회사에서도 숙제 인증을 승인하고, 새 숙제를 3초 만에 추가할 수 있어요.</div>
+
+    <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:10px;">
+      <strong style="font-size:13px; color:var(--gold);">📸 인증 확인 대기 (${waitingList.length}건)</strong>
+      ${waitingList.length === 0
+        ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">현재 대기 중인 인증이 없습니다.</div>`
+        : waitingList.map(t => `
+          <div style="border-top:1px solid #243659; padding-top:8px; margin-top:8px;">
+            <div style="font-size:13px; font-weight:800; color:#fff;">${t.book} · ${t.detail} ${t.golden ? '⚡골든타임' : ''}</div>
+            <div style="font-size:11.5px; color:var(--muted);">아이 메모: ${t.note}</div>
+            ${t.photo ? `<img src="${t.photo}" class="proof-preview">` : ""}
+            <input type="text" id="pMsg_${t.id}" class="form-input" style="margin-top:6px;padding:7px;" placeholder="칭찬 한마디 (선택)">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button class="btn-sm" style="background:var(--red);color:#fff;" onclick="rejectTask('${t.id}')">🔁 다시 풀기</button>
+              <button class="btn-sm" style="background:var(--green);color:#05261b;" onclick="approveTask('${t.id}')">⭕ 승인 (+${t.pt + (t.golden?50:0)}P)</button>
+            </div>
+          </div>
+        `).join("")
+      }
+    </div>
+
+    <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:10px;">
+      <strong style="font-size:13px; color:var(--accent);">➕ 오늘/이번주 숙제 빠른 추가</strong>
+      <div class="chip-row">
+        ${BOOK_PRESETS.map(b => `<button class="preset-chip ${selectedPresetBook===b?'active':''}" onclick="selectedPresetBook='${b}';openParentModal();">${b}</button>`).join("")}
+      </div>
+      <input type="text" id="newDetailInput" class="form-input" placeholder="분량 입력 (예: 46~49쪽 / 별표까지 / 링 1장)">
+      <div class="form-row-2">
+        <select id="newDeadlineSel" class="form-input">
+          <option value="오늘 밤까지">오늘 밤까지</option>
+          <option value="내일 등교 전">내일 등교 전</option>
+          <option value="수요일 해법 전">수요일 해법 전</option>
+          <option value="목요일 눈높이 전">목요일 눈높이 전</option>
+          <option value="토요일 과외 전">토요일 과외 전</option>
+        </select>
+        <select id="newPtSel" class="form-input">
+          <option value="100">기본 100P</option>
+          <option value="120">집중 120P</option>
+          <option value="150">고난도 150P</option>
+        </select>
+      </div>
+      <button class="modal-btn" style="margin-top:0;" onclick="addCustomTask()">+ 숙제 리스트에 추가</button>
+    </div>
+
+    <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:8px;">
+      <strong style="font-size:12.5px; color:var(--muted);">🛠️ 관리 도구 & 원격 동기화</strong>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+        <button class="btn-sm btn-hint" onclick="simulateNextDay()">⏭️ 다음날 진행(테스트)</button>
+        <button class="btn-sm btn-hint" onclick="openCloudConfig()">☁️ 원격 동기화 설정</button>
+      </div>
+      ${todoList.length > 0 ? `
+        <div style="margin-top:8px; font-size:11px; color:var(--muted);">오늘 미완료 항목 삭제:</div>
+        <div class="chip-row">
+          ${todoList.map(t => `<button class="preset-chip" style="border-color:var(--red);" onclick="deleteTask('${t.id}')">✕ ${t.book}</button>`).join("")}
+        </div>
+      ` : ""}
+    </div>
+
+    <button class="modal-btn sec" onclick="closeModal()">닫기</button>
+  `);
+}
+
+function openQuickAddModal() {
+  openParentModal();
+}
+
+function addCustomTask() {
+  const detail = (document.getElementById("newDetailInput")?.value || "").trim() || "오늘 분량 완료";
+  const deadline = document.getElementById("newDeadlineSel")?.value || "오늘 밤까지";
+  const pt = parseInt(document.getElementById("newPtSel")?.value || "100", 10);
+
+  state.tasks.push({
+    id: `custom_${Date.now()}`,
+    dateStr: getTodayStr(),
+    isOverdue: false,
+    book: selectedPresetBook,
+    detail,
+    deadline,
+    pt,
+    status: "todo",
+    golden: false,
+    photo: null,
+    note: "",
+    parentMsg: ""
+  });
+  saveState();
+  playBeep("btn");
+  openParentModal();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  saveState();
+  openParentModal();
+}
+
+function approveTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  const msg = (document.getElementById(`pMsg_${id}`)?.value || "").trim();
+  t.status = "done";
+  t.parentMsg = msg || "참 잘했어요! 최고야 👍";
+
+  const earned = t.pt + (t.golden ? 50 : 0);
+  state.points += earned;
+  state.happy = Math.min(5, state.happy + 1);
+
+  const allApproved = state.tasks.length > 0 && state.tasks.every(x => x.status === "done");
+  let evoAlert = "";
+  if (allApproved) {
+    if (state.petDay < 7) {
+      state.petDay++;
+      const { line, stage } = getCurrentPetStage();
+      if (!state.unlockedStages.includes(stage.id)) state.unlockedStages.push(stage.id);
+      evoAlert = `\n\n🎊 오늘 미션 100% 완료! 펫이 DAY ${state.petDay} [${stage.name}] 단계로 성장했습니다!`;
+    } else {
+      const { line, stage } = getCurrentPetStage();
+      if (!state.graduatedPets.includes(line.id)) state.graduatedPets.push(line.id);
+      evoAlert = `\n\n🏆 축하합니다! 7일 완주 [${stage.name}] 완전체 졸업! 이제 새 알을 선택할 수 있어요!`;
+    }
+  }
+
+  saveState();
+  playBeep("win");
+  if (evoAlert) {
+    closeModal();
+    renderMain();
+    showModal(`
+      <h2>🎊 성장 & 진화 알림!</h2>
+      <div class="modal-sub">${evoAlert.trim()}</div>
+      <button class="modal-btn gold" onclick="closeModal()">도감에서 확인하기</button>
+    `);
+  } else {
+    openParentModal();
+  }
+}
+
+function rejectTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  const msg = (document.getElementById(`pMsg_${id}`)?.value || "").trim();
+  t.status = "todo";
+  t.parentMsg = msg || "이 부분 다시 한 번 확인해서 올려보자!";
+  saveState();
+  openParentModal();
+}
+
+function simulateNextDay() {
+  state.lastDate = getTodayStr(-1);
+  rolloverDayIfNeeded(state);
+  saveState();
+  closeModal();
+  renderMain();
+}
+
+function openCloudConfig() {
+  showModal(`
+    <h2>☁️ 원격 동기화 & AI 키 설정</h2>
+    <div class="modal-sub">
+      회사 PC/폰과 실시간 연동하려면 무료 Firebase DB URL을 입력하고, AI 힌트용 Gemini API 키를 넣을 수 있습니다. (비워두어도 기기 내에서 모든 기능이 작동합니다)
+    </div>
+    <input type="text" id="cfgFbUrl" class="form-input" value="${state.firebaseUrl || ''}" placeholder="Firebase DB URL (예: https://xxx.firebaseio.com)">
+    <input type="password" id="cfgGemKey" class="form-input" value="${state.geminiKey || ''}" placeholder="Gemini API Key (AIza...)">
+    <button class="modal-btn green" onclick="saveCloudConfig()">설정 저장</button>
+    <button class="modal-btn" onclick="pullFromFirebase()">☁️ 클라우드에서 최신 상태 가져오기</button>
+    <button class="modal-btn sec" onclick="openParentModal()">뒤로</button>
+  `);
+}
+
+function saveCloudConfig() {
+  state.firebaseUrl = (document.getElementById("cfgFbUrl")?.value || "").trim();
+  state.geminiKey = (document.getElementById("cfgGemKey")?.value || "").trim();
+  saveState();
+  alert("설정이 저장되었습니다!");
+  openParentModal();
+}
+
+renderMain();
+</script>
+</body>
+</html>
