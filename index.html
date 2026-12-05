@@ -806,7 +806,8 @@ const DEFAULT_STATE = {
   tasks: [],
   hintLogs: [],
   geminiKey: "",
-  firebaseUrl: ""
+  firebaseUrl: "",
+  parentPin: "1234"
 };
 
 let state = loadState();
@@ -820,6 +821,7 @@ function getTodayStr(offsetDays = 0) {
 
 function loadState() {
   try {
+    // URL 파라미터(?fb=...)로 가족 공유 링크 접속 시 Firebase URL 자동 등록
     const params = new URLSearchParams(window.location.search);
     const fbFromUrl = params.get("fb");
 
@@ -839,7 +841,8 @@ function loadState() {
       tasks: p.tasks || [],
       hintLogs: p.hintLogs || [],
       unlockedStages: p.unlockedStages || ["t0", "t1", "c0", "c1"],
-      graduatedPets: p.graduatedPets || []
+      graduatedPets: p.graduatedPets || [],
+      parentPin: (p.parentPin || "1234").trim()
     };
     if (fbFromUrl) merged.firebaseUrl = fbFromUrl.trim();
     rolloverDayIfNeeded(merged);
@@ -927,12 +930,14 @@ async function pullFromFirebase(silent = false) {
     if (data && Array.isArray(data.tasks)) {
       const keepFb = state.firebaseUrl;
       const keepGem = state.geminiKey || data.geminiKey || "";
-      state = { ...state, ...data, firebaseUrl: keepFb, geminiKey: data.geminiKey || keepGem };
+      const keepPin = (state.parentPin || "1234").trim();
+      state = { ...state, ...data, firebaseUrl: keepFb, geminiKey: data.geminiKey || keepGem, parentPin: data.parentPin || keepPin };
       rolloverDayIfNeeded(state);
       localStorage.setItem("study_gotchi_suchan_v1", JSON.stringify(state));
       renderMain();
       if (!silent) alert("✅ 최신 숙제·인증 상태를 불러왔습니다!");
     } else if (!silent) {
+      // 아직 서버에 데이터가 없으면 현재 기기 데이터를 초기 업로드
       await syncToFirebaseIfConfigured();
       alert("✅ 클라우드 연결 완료! 현재 목록을 서버에 등록했습니다.");
     }
@@ -1761,7 +1766,6 @@ async function requestAiHint() {
             aiHintStep = 0;
             if (btn) btn.textContent = "💡 1단계 힌트 보기";
           } else if (q) {
-            // 모델이 첫 줄 번호 태그를 임의로 바꾼 경우 입력한 번호로 교정
             txt = txt.replace(/^📌\s*\[선택한 문제:[^\]]*\]/m, `📌 [선택한 문제: ${q}]`);
           }
           const cleanTxt = txt
@@ -1805,8 +1809,48 @@ async function requestAiHint() {
   out.innerHTML = `${msg}<br>${footerNote}`;
 }
 
-// ================= ⚙️ 엄마·할머니 관리 모드 =================
-function openParentModal() {
+// ================= ⚙️ 엄마·할머니 관리 모드 (4자리 비번 잠금) =================
+function verifyParentPinAndOpen() {
+  const entered = (document.getElementById("parentPinInput")?.value || "").trim();
+  const savedPin = (state.parentPin || "1234").trim();
+  if (entered === savedPin) {
+    openParentModal(true);
+  } else {
+    alert("❌ 비밀번호가 맞지 않아요! 엄마나 할머니께 물어보세요.");
+    const inp = document.getElementById("parentPinInput");
+    if (inp) { inp.value = ""; inp.focus(); }
+  }
+}
+
+function saveParentPinOnly() {
+  const nextPin = (document.getElementById("newParentPinInput")?.value || "").trim();
+  if (!/^\d{4}$/.test(nextPin)) {
+    alert("비밀번호는 숫자 4자리로 입력해 주세요! (예: 2580)");
+    return;
+  }
+  state.parentPin = nextPin;
+  saveState();
+  alert(`✅ 어른 비밀번호가 [${nextPin}]으로 변경되었습니다!`);
+  openParentModal(true);
+}
+
+function openParentModal(unlocked = false) {
+  if (!unlocked) {
+    showModal(`
+      <h2>🔐 엄마 · 할머니 확인</h2>
+      <div class="modal-sub">
+        수찬이가 스스로 승인을 누르지 못하도록<br>
+        <strong>어른 비밀번호(4자리)</strong>를 입력해 주세요.<br>
+        <span style="font-size:11px;color:var(--muted);">(처음 기본 비밀번호: 1234 · 안쪽에서 변경 가능)</span>
+      </div>
+      <input type="password" inputmode="numeric" maxlength="4" id="parentPinInput" class="form-input" style="text-align:center;font-size:20px;letter-spacing:6px;font-weight:900;" placeholder="••••" onkeydown="if(event.key==='Enter')verifyParentPinAndOpen();">
+      <button class="modal-btn green" onclick="verifyParentPinAndOpen()">🔓 확인 열기</button>
+      <button class="modal-btn sec" onclick="closeModal()">닫기</button>
+    `);
+    setTimeout(() => document.getElementById("parentPinInput")?.focus(), 50);
+    return;
+  }
+
   const waitingList = state.tasks.filter(t => t.status === "waiting");
   const todoList = state.tasks.filter(t => t.status === "todo");
 
@@ -1838,7 +1882,7 @@ function openParentModal() {
     <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:10px;">
       <strong style="font-size:13px; color:var(--accent);">➕ 오늘/이번주 숙제 빠른 추가</strong>
       <div class="chip-row">
-        ${BOOK_PRESETS.map(b => `<button class="preset-chip ${selectedPresetBook===b?'active':''}" onclick="selectedPresetBook='${b}';openParentModal();">${b}</button>`).join("")}
+        ${BOOK_PRESETS.map(b => `<button class="preset-chip ${selectedPresetBook===b?'active':''}" onclick="selectedPresetBook='${b}';openParentModal(true);">${b}</button>`).join("")}
       </div>
       <input type="text" id="newDetailInput" class="form-input" placeholder="분량 입력 (예: 46~49쪽 / 별표까지 / 링 1장)">
       <div class="form-row-2">
@@ -1862,7 +1906,7 @@ function openParentModal() {
     <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:8px;">
       <strong style="font-size:12.5px; color:var(--muted);">🛠️ 원격 동기화 & AI 연결 설정</strong>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-        <button class="btn-sm btn-hint" onclick="openCloudConfig()">☁️ AI·가족공유 설정</button>
+        <button class="btn-sm btn-hint" onclick="openCloudConfig()">☁️ AI·가족공유·비번</button>
         <button class="btn-sm btn-hint" onclick="simulateNextDay()">⏭️ 다음날 진행(테스트)</button>
       </div>
       ${state.hintLogs && state.hintLogs.length > 0 ? `
@@ -1904,13 +1948,13 @@ function addCustomTask() {
   });
   saveState();
   playBeep("btn");
-  openParentModal();
+  openParentModal(true);
 }
 
 function deleteTask(id) {
   state.tasks = state.tasks.filter(t => t.id !== id);
   saveState();
-  openParentModal();
+  openParentModal(true);
 }
 
 function approveTask(id) {
@@ -1950,7 +1994,7 @@ function approveTask(id) {
       <button class="modal-btn gold" onclick="closeModal()">도감에서 확인하기</button>
     `);
   } else {
-    openParentModal();
+    openParentModal(true);
   }
 }
 
@@ -1961,7 +2005,7 @@ function rejectTask(id) {
   t.status = "todo";
   t.parentMsg = msg || "이 부분 다시 한 번 확인해서 올려보자!";
   saveState();
-  openParentModal();
+  openParentModal(true);
 }
 
 function simulateNextDay() {
@@ -1974,7 +2018,7 @@ function simulateNextDay() {
 
 function openCloudConfig() {
   showModal(`
-    <h2>☁️ AI 선생님 & 가족 실시간 공유 설정</h2>
+    <h2>☁️ AI 선생님 · 가족 공유 · 비밀번호 설정</h2>
     <div class="modal-sub">
       별도 서버 없이 <b>Firebase 무료 주소</b>와 <b>Google AI Studio 키</b>만 넣으면 엄마·할머니·수찬 폰이 모두 연결됩니다!
     </div>
@@ -1982,19 +2026,29 @@ function openCloudConfig() {
     <input type="text" id="cfgFbUrl" class="form-input" value="${state.firebaseUrl || ''}" placeholder="https://내프로젝트-default-rtdb.firebaseio.com">
     <div style="text-align:left;font-size:11.5px;color:var(--gold);margin-bottom:3px;">2. 문제 사진 힌트용 Gemini API Key</div>
     <input type="password" id="cfgGemKey" class="form-input" value="${state.geminiKey || ''}" placeholder="AIzaSy...">
+    <div style="text-align:left;font-size:11.5px;color:var(--green);margin-bottom:3px;">3. 엄마 · 할머니 승인 비밀번호 (숫자 4자리)</div>
+    <input type="password" inputmode="numeric" maxlength="4" id="cfgPin" class="form-input" value="${state.parentPin || '1234'}" placeholder="1234">
     <button class="modal-btn green" onclick="saveCloudConfig()">💾 설정 저장 & 동기화</button>
     <button class="modal-btn gold" onclick="copyFamilyShareLink()">🔗 할머니·수찬 폰 원클릭 연결 링크 복사</button>
-    <button class="modal-btn sec" onclick="openParentModal()">뒤로</button>
+    <button class="modal-btn sec" onclick="openParentModal(true)">뒤로</button>
   `);
 }
 
 async function saveCloudConfig() {
   state.firebaseUrl = (document.getElementById("cfgFbUrl")?.value || "").trim();
   state.geminiKey = (document.getElementById("cfgGemKey")?.value || "").trim();
+  const pinVal = (document.getElementById("cfgPin")?.value || "").trim();
+  if (pinVal) {
+    if (!/^\d{4}$/.test(pinVal)) {
+      alert("어른 비밀번호는 숫자 4자리로 입력해 주세요!");
+      return;
+    }
+    state.parentPin = pinVal;
+  }
   saveState();
   if (state.firebaseUrl) await syncToFirebaseIfConfigured();
   alert("✅ 저장되었습니다! 이제 사진 AI 힌트와 실시간 공유가 작동합니다.");
-  openParentModal();
+  openParentModal(true);
 }
 
 function copyFamilyShareLink() {
