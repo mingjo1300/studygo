@@ -728,7 +728,7 @@ const PET_LINES = [
   }
 ];
 
-// ================= 수찬이 주간 시간표 & 교재 기본 템플릿 =================
+// ================= 수찬이 실제 주간 시간표 & 교재 기본 템플릿 =================
 const WEEK_SCHEDULE = [
   { day: 1, name: "월요일", school: "1:30 하교", academy: "3:00 해법수학 (2:30 출발)", bag: "Istory Logic, 링교재, 버스카드, 오답노트", golden: ["07:45~08:15 (등교 전)", "13:45~14:25 (해법 출발 전)"] },
   { day: 2, name: "화요일", school: "2:20 하교", academy: "2:45 영어 · 6:00 주짓수(5:35 셔틀) · 9:00 화상", bag: "영어교재, 주짓수 도복", golden: ["07:45~08:15 (등교 전)", "16:40~17:30 (셔틀 전)", "20:30~21:00 (동생 화상 대기)"] },
@@ -820,6 +820,7 @@ function getTodayStr(offsetDays = 0) {
 
 function loadState() {
   try {
+    // URL 파라미터(?fb=...)로 가족 공유 링크 접속 시 Firebase URL 자동 등록
     const params = new URLSearchParams(window.location.search);
     const fbFromUrl = params.get("fb");
 
@@ -1354,7 +1355,7 @@ function openProofModal(taskId) {
     <h2>📸 숙제 완료 인증하기</h2>
     <div class="modal-sub">
       <strong>${t.book}</strong> (${t.detail})<br>
-      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 페이지를 사진으로 찍어 보내세요."}
+      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 페이지를 찍거나 앨범에서 골라 보내세요."}
     </div>
     <input type="file" accept="image/*" id="proofFile" style="display:none;" onchange="handleProofFile(this)">
     <button class="modal-btn sec" style="margin-bottom:8px;" onclick="document.getElementById('proofFile').click()">📷 카메라 촬영 / 🖼️ 앨범에서 선택</button>
@@ -1682,7 +1683,7 @@ async function requestAiHint() {
 3. 학생이 스스로 생각해서 풀 수 있도록 현재 [${aiHintStep}단계 힌트]만 초등학생 눈높이로 2~3문장으로 쉽게 설명해 주세요.
    - 1단계 힌트: 지정한 문제에서 구하려는 것이 무엇인지, 어떤 조건(숫자·단서)에 밑줄을 그어야 하는지 독해 길잡이만 주기.
    - 2단계 힌트: 지정한 문제를 풀 때 꼭 필요한 핵심 개념이나 공식(단위 바꾸기, 통분, 가장 큰/작은 식 만들기 원리 등)과 첫 번째 식 세우는 방향 알려주기.
-   - 3단계 힌트: 지정한 문제의 숫자를 아주 작고 쉬운 숫자로 바꾼 비슷한 예시를 하나 들어, 같은 순서로 계산해 보도록 유도하기.
+   - 3단계 힌트: 지정한 문제의 숫자를 아주 작고 쉬운 숫자로 바꾼 비슷한 예시를 하나 들어, 같은 순서로 계산해 보도록 유도하기.`;
 4. 수식은 절대 $, \div, \times, \Box, \frac 같은 LaTeX 코드를 쓰지 말고, 반드시 일반 기호(+, -, ×, ÷, □, 분수는 1/2 형태)만 사용해 주세요.`;
 
     const parts = [{ text: promptText }];
@@ -1751,7 +1752,7 @@ async function requestAiHint() {
             aiHintStep = 0;
             if (btn) btn.textContent = "💡 1단계 힌트 보기";
           }
-          const cleanTxt = txt
+                  const cleanTxt = txt
             .replace(/\$/g, "")
             .replace(/\\div/g, "÷")
             .replace(/\\times/g, "×")
