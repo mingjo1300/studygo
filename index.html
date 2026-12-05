@@ -348,7 +348,7 @@
       <span class="brand-tag">수찬</span>
     </div>
     <div class="top-stats">
-      <div class="stat-pill">💰 <span id="ptText">0</span>P</div>
+      <div class="stat-pill" style="cursor:pointer;" title="포인트 상점 열기" onclick="openPointShopModal()">💰 <span id="ptText">0</span>P</div>
       <div class="stat-pill food">🍙 <span id="foodText">0</span> · 🌟 <span id="goldFoodText">0</span></div>
       <button class="icon-btn" title="최신 상태 새로고침" onclick="manualSync()">🔄</button>
       <button class="icon-btn" title="부모님 확인 & 숙제 등록" onclick="openParentModal()">
@@ -374,47 +374,63 @@
 </div>
 
 <script>
-// ================= 24x24 정교한 도트 펫 생성기 =================
+// ================= 24x24 대칭형 알 + 숙제 진행도별 금(裂) + 다양한 펫 라인 =================
 function makeGrid24(rows) {
   return rows.map(r => r.padEnd(24, ".").slice(0, 24));
 }
 
-function buildLineSprites(kind) {
-  const eggGrid = makeGrid24([
+function buildSymmetricEggGrid(crackLevel = 0) {
+  const rows = [
     "........................",
-    "..........1111..........",
-    "........11222211........",
-    ".......1224442221.......",
-    "......124477744221......",
-    ".....12247777742221.....",
-    ".....12224777422221.....",
-    "....1232224442223221....",
+    ".........111111.........",
+    ".......1122222211.......",
+    "......122444442221......",
+    ".....12244777744221.....",
+    "....1232247777422321....",
     "....1233222222223321....",
-    "....1233322442233321....",
-    "....1233322442233321....",
-    "....1233222222223321....",
-    "....1232222222223221....",
-    ".....12233222233221.....",
-    ".....12233333333221.....",
-    "......1223333333221.....",
-    ".......122233322221.....",
-    "........1122222211......",
-    "..........111111........",
-    "........................",
+    "...123322222222223321...",
+    "...1233322222222233321..",
+    "...1233322222222233321..",
+    "...1233322222222233321..",
+    "...123322222222223321...",
+    "...123222222222223221...",
+    "....12233222222233221...",
+    "....12233322222333221...",
+    ".....1223333333333221...",
+    "......122233333332221...",
+    ".......1122233322211....",
+    ".........1112222111.....",
+    "...........111111.......",
     "........................",
     "........................",
     "........................",
     "........................"
-  ]);
+  ].map(r => r.slice(0, 24));
+
+  const arr = rows.map(r => r.split(""));
+  if (crackLevel >= 1) {
+    arr[8][14] = "1"; arr[8][15] = "1";
+    arr[9][16] = "1"; arr[10][17] = "1";
+  }
+  if (crackLevel >= 2) {
+    arr[7][7] = "1"; arr[8][8] = "1"; arr[9][9] = "1"; arr[10][8] = "1"; arr[11][9] = "1";
+    arr[7][14] = "1"; arr[8][15] = "1"; arr[9][16] = "1"; arr[10][15] = "1"; arr[11][17] = "1";
+  }
+  return arr.map(r => r.join(""));
+}
+
+function buildLineSprites(kind) {
+  const egg0 = buildSymmetricEggGrid(0);
+  const egg1 = buildSymmetricEggGrid(1);
+  const egg2 = buildSymmetricEggGrid(2);
 
   if (kind === "turtle") {
     const palEgg = { "1": "#1e3a8a", "2": "#7dd3fc", "3": "#38bdf8", "4": "#f0f9ff", "7": "#fbbf24" };
     const palBaby = { "1": "#1e293b", "2": "#38bdf8", "3": "#0284c7", "4": "#fef08a", "5": "#0f172a", "6": "#fda4af", "7": "#b45309" };
     const palTeen = { "1": "#0f172a", "2": "#0284c7", "3": "#0369a1", "4": "#fde047", "5": "#0f172a", "6": "#fb7185", "7": "#92400e" };
     const palAdult = { "1": "#0f172a", "2": "#0369a1", "3": "#075985", "4": "#fef08a", "5": "#ef4444", "6": "#fb923c", "7": "#cbd5e1" };
-
     return [
-      { id: "t0", name: "물방울 알", stageName: "알 (1일차)", desc: "물방울 무늬가 반짝이는 알. 첫날 숙제를 마치면 깨어납니다!", pal: palEgg, grid: eggGrid },
+      { id: "t0", name: "물방울 알", stageName: "알 (1일차)", desc: "동글동글한 물방울 알. 숙제를 조금씩 해내면 금이 가며 흔들려요!", pal: palEgg, grid: egg0, eggGridByCrack: [egg0, egg1, egg2] },
       { id: "t1", name: "꼬마 거북", stageName: "유아기 (2~3일차)", desc: "큰 눈과 통통한 볼이 귀여운 아기 거북이!", pal: palBaby, grid: makeGrid24([
         "........................",
         "......111111............",
@@ -431,14 +447,6 @@ function buildLineSprites(kind) {
         "..1221144441223321......",
         "...11..11111.1221.......",
         "..............111.......",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
         "........................"
       ])},
       { id: "t2", name: "단단 등껍질 거북", stageName: "성장기 (4~5일차)", desc: "멋진 등껍질과 씩씩한 표정을 갖춘 성장기 거북!", pal: palTeen, grid: makeGrid24([
@@ -457,14 +465,6 @@ function buildLineSprites(kind) {
         ".1222114444412233321....",
         "..11..1111111.122321....",
         "...............1111.....",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
         "........................"
       ])},
       { id: "t3", name: "쌍대포 바다거북", stageName: "완전체 (6~7일차)", desc: "등껍질 양쪽에 물대포를 장착한 바다의 수호거북!", pal: palAdult, grid: makeGrid24([
@@ -483,14 +483,6 @@ function buildLineSprites(kind) {
         ".1222114444411223321....",
         "..11..1111111..1111.....",
         "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
         "........................"
       ])}
     ];
@@ -501,10 +493,9 @@ function buildLineSprites(kind) {
     const palBaby = { "1": "#451a03", "2": "#fde047", "3": "#facc15", "4": "#fef9c3", "5": "#0f172a", "6": "#fda4af", "7": "#fb923c" };
     const palTeen = { "1": "#291506", "2": "#fb923c", "3": "#ea580c", "4": "#fde047", "5": "#0f172a", "6": "#fecdd3", "7": "#ef4444" };
     const palAdult = { "1": "#1c1917", "2": "#ef4444", "3": "#dc2626", "4": "#fef08a", "5": "#0284c7", "6": "#fde047", "7": "#f59e0b" };
-
     return [
-      { id: "c0", name: "노란 별빛 알", stageName: "알 (1일차)", desc: "따뜻한 별빛 무늬가 감싸고 있는 알!", pal: palEgg, grid: eggGrid },
-      { id: "c1", name: "삐약 병아리", stageName: "유아기 (2~3일차)", desc: "머리 위 솜털이 뽀송뽀송한 아기 병아리!", pal: palBaby, grid: makeGrid24([
+      { id: "c0", name: "노란 별빛 알", stageName: "알 (1일차)", desc: "따뜻한 별빛 알. 숙제를 조금씩 하면 알에 금이 가고 흔들려요!", pal: palEgg, grid: egg0, eggGridByCrack: [egg0, egg1, egg2] },
+      { id: "c1", name: "삐약 오리·병아리", stageName: "유아기 (2~3일차)", desc: "머리 위 솜털이 뽀송뽀송한 귀여운 아기!", pal: palBaby, grid: makeGrid24([
         "........................",
         ".........1111...........",
         "........124421..........",
@@ -520,14 +511,6 @@ function buildLineSprites(kind) {
         ".....11222222211........",
         ".......171...171........",
         "......1771...1771.......",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
         "........................"
       ])},
       { id: "c2", name: "꼬꼬 파이터", stageName: "성장기 (4~5일차)", desc: "붉은 벼슬과 날개가 돋아난 씩씩한 성장기!", pal: palTeen, grid: makeGrid24([
@@ -545,14 +528,6 @@ function buildLineSprites(kind) {
         "......112222211.........",
         ".......171..171.........",
         "......1771..1771........",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
         "........................",
         "........................"
       ])},
@@ -572,14 +547,190 @@ function buildLineSprites(kind) {
         "......1771...1771.......",
         "........................",
         "........................",
+        "........................"
+      ])}
+    ];
+  }
+
+  if (kind === "bunny") {
+    const palEgg = { "1": "#831843", "2": "#fbcfe8", "3": "#f472b6", "4": "#fff1f2", "7": "#fde047" };
+    const palBunny = { "1": "#4a192c", "2": "#ffffff", "3": "#f1f5f9", "4": "#fbcfe8", "5": "#0f172a", "6": "#fb7185", "7": "#f472b6" };
+    return [
+      { id: "b0", name: "딸기솜 알", stageName: "알 (1일차)", desc: "분홍 별이 반짝이는 알. 숙제할 때마다 살며시 흔들려요!", pal: palEgg, grid: egg0, eggGridByCrack: [egg0, egg1, egg2] },
+      { id: "b1", name: "쫑긋 아기토끼", stageName: "유아기 (2~3일차)", desc: "긴 귀와 분홍 볼이 사랑스러운 아기 토끼!", pal: palBunny, grid: makeGrid24([
         "........................",
+        ".......1111....1111.....",
+        "......124421..124421....",
+        "......124421..124421....",
+        "......122221..122221....",
+        ".......122222222221.....",
+        "......1222222222221.....",
+        ".....1225522222255221...",
+        ".....1225622442256221...",
+        ".....1222266776622221...",
+        "......12244444444221....",
+        ".......122244442221.....",
+        "........1122222211......",
+        "........1221..1221......",
+        "........1111..1111......",
+        "........................"
+      ])},
+      { id: "b2", name: "폴짝 당근토끼", stageName: "성장기 (4~5일차)", desc: "귀를 쫑긋 세우고 방 안을 폴짝 뛰어다니는 성장기!", pal: palBunny, grid: makeGrid24([
         "........................",
+        "......11111......11111..",
+        ".....1244421....1244421.",
+        ".....1244221....1224421.",
+        "......122221....122221..",
+        ".......1222222222221....",
+        "......12222222222221....",
+        ".....1225522222255221...",
+        ".....1225622442256221...",
+        ".....1222266776622221...",
+        "......1224444444422111..",
+        ".....177122244422211441.",
+        "......1711222222211111..",
+        "........12221..12221....",
+        "........11111..11111....",
+        "........................"
+      ])},
+      { id: "b3", name: "문라이트 스타토끼", stageName: "완전체 (6~7일차)", desc: "별빛 리본과 왕관을 쓴 반짝이는 완전체 토끼!", pal: { "1": "#4a192c", "2": "#ffffff", "3": "#fce7f3", "4": "#fbcfe8", "5": "#0284c7", "6": "#fb7185", "7": "#fbbf24" }, grid: makeGrid24([
+        "..........171..171......",
+        "......1111177777711111..",
+        ".....124442177771244421.",
+        ".....124422111111224421.",
+        "......1222212222122221..",
+        ".......12222222222221...",
+        "......122222222222221...",
+        ".....1225522222255221...",
+        ".....1225622442256221...",
+        ".....1222266776622221...",
+        "......1224444444422111..",
+        ".....177122244422211771.",
+        "......1711222222211111..",
+        "........12221..12221....",
+        "........11111..11111....",
+        "........................"
+      ])}
+    ];
+  }
+
+  if (kind === "bear") {
+    const palEgg = { "1": "#451a03", "2": "#fed7aa", "3": "#fdba74", "4": "#fff7ed", "7": "#fbbf24" };
+    const palBear = { "1": "#3b2314", "2": "#c68b59", "3": "#9c6644", "4": "#f5e6d3", "5": "#0f172a", "6": "#fda4af", "7": "#fbbf24" };
+    return [
+      { id: "r0", name: "꿀단지 알", stageName: "알 (1일차)", desc: "달콤한 꿀 냄새가 날 것 같은 알! 숙제할 때 흔들려요.", pal: palEgg, grid: egg0, eggGridByCrack: [egg0, egg1, egg2] },
+      { id: "r1", name: "꼬마 꿀곰", stageName: "유아기 (2~3일차)", desc: "동글동글한 귀와 통통한 주둥이가 귀여운 아기 곰!", pal: palBear, grid: makeGrid24([
         "........................",
+        ".....1111........1111...",
+        "....124221......122421..",
+        "....122221111111122221..",
+        ".....12222222222222221..",
+        ".....12222222222222221..",
+        ".....12255222222552221..",
+        ".....12256224442256221..",
+        "......1222244774422221..",
+        "......1222224444222221..",
+        ".....12224444444422221..",
+        ".....12222444444222221..",
+        "......1122222222222211..",
+        ".......12221....12221...",
+        ".......11111....11111...",
+        "........................"
+      ])},
+      { id: "r2", name: "허니 스카프곰", stageName: "성장기 (4~5일차)", desc: "목도리를 두르고 씩씩하게 걷는 성장기 곰돌이!", pal: palBear, grid: makeGrid24([
         "........................",
+        ".....1111........1111...",
+        "....124221......122421..",
+        "....122221111111122221..",
+        ".....12222222222222221..",
+        ".....12222222222222221..",
+        ".....12255222222552221..",
+        ".....12256224442256221..",
+        "......1222244774422221..",
+        ".....17777777777777771..",
+        ".....174477444444774471.",
+        ".....12222444444222221..",
+        "......1122222222222211..",
+        ".......12221....12221...",
+        ".......11111....11111...",
+        "........................"
+      ])},
+      { id: "r3", name: "로열 허니베어", stageName: "완전체 (6~7일차)", desc: "황금 왕관과 망토를 걸친 멋진 완전체 곰돌이!", pal: palBear, grid: makeGrid24([
+        "........171..171..171...",
+        ".....1111777777777771111",
+        "....12422122222222212242",
+        "....12222111111111112222",
+        ".....122222222222222221.",
+        ".....122222222222222221.",
+        ".....12255222222552221..",
+        ".....12256224442256221..",
+        "......1222244774422221..",
+        ".....17777777777777771..",
+        ".....174477444444774471.",
+        ".....12222444444222221..",
+        "......1122222222222211..",
+        ".......12221....12221...",
+        ".......11111....11111...",
+        "........................"
+      ])}
+    ];
+  }
+
+  if (kind === "deer") {
+    const palEgg = { "1": "#3f2e21", "2": "#fde68a", "3": "#fcd34d", "4": "#fffbeb", "7": "#34d399" };
+    const palDeer = { "1": "#3b2314", "2": "#d99b66", "3": "#b07d4f", "4": "#ffffff", "5": "#0f172a", "6": "#fda4af", "7": "#fde047" };
+    return [
+      { id: "s0", name: "숲속 이슬 알", stageName: "알 (1일차)", desc: "초록 숲빛이 감도는 알. 숙제할수록 금이 가며 흔들려요!", pal: palEgg, grid: egg0, eggGridByCrack: [egg0, egg1, egg2] },
+      { id: "s1", name: "아기 꽃사슴", stageName: "유아기 (2~3일차)", desc: "등에 하얀 꽃무늬 점박이가 있는 아기 사슴!", pal: palDeer, grid: makeGrid24([
         "........................",
+        ".......1111......1111...",
+        "......124421....122421..",
+        ".......122221111122221..",
+        "........1222222222221...",
+        "........1225522225521...",
+        "........1225622225621...",
+        ".........122227722221...",
+        "..........11224442211...",
+        ".........122244442221...",
+        "........1224442444221...",
+        "........1222444442221...",
+        ".........11222222211....",
+        ".........1221....1221...",
+        ".........1111....1111...",
+        "........................"
+      ])},
+      { id: "s2", name: "초원 꽃사슴", stageName: "성장기 (4~5일차)", desc: "작은 뿔이 돋아나기 시작한 씩씩한 꽃사슴!", pal: palDeer, grid: makeGrid24([
         "........................",
-        "........................",
-        "........................",
+        "......1771........1771..",
+        "......1244211111122421..",
+        ".......12222222222221...",
+        "........1225522225521...",
+        "........1225622225621...",
+        ".........122227722221...",
+        "..........11224442211...",
+        ".........122244442221...",
+        "........1224442444221...",
+        "........1222444442221...",
+        ".........11222222211....",
+        ".........1221....1221...",
+        ".........1111....1111...",
+        "........................"
+      ])},
+      { id: "s3", name: "황금뿔 숲의 수호사슴", stageName: "완전체 (6~7일차)", desc: "빛나는 황금 뿔과 별빛 무늬를 지닌 숲의 정령!", pal: palDeer, grid: makeGrid24([
+        ".....1771..........1771.",
+        "......17771111111117771.",
+        "......12442122222122421.",
+        ".......12222222222221...",
+        "........1225522225521...",
+        "........1225622225621...",
+        ".........122227722221...",
+        "..........11224442211...",
+        ".........122244442221...",
+        "........1227772777221...",
+        "........1222444442221...",
+        ".........11222222211....",
+        ".........1221....1221...",
+        ".........1111....1111...",
         "........................"
       ])}
     ];
@@ -588,9 +739,8 @@ function buildLineSprites(kind) {
   if (kind === "fox") {
     const palEgg = { "1": "#1e1b4b", "2": "#fde047", "3": "#facc15", "4": "#fef9c3", "7": "#38bdf8" };
     const palFox = { "1": "#1e1b4b", "2": "#facc15", "3": "#eab308", "4": "#ffffff", "5": "#0f172a", "6": "#fda4af", "7": "#38bdf8" };
-
     return [
-      { id: "f0", name: "스파크 번개 알", stageName: "레전드 알 (1일차)", desc: "번개 무늬가 반짝이는 레전드 알!", pal: palEgg, grid: eggGrid },
+      { id: "f0", name: "스파크 번개 알", stageName: "레전드 알 (1일차)", desc: "번개 무늬가 반짝이는 레전드 알!", pal: palEgg, grid: egg0, eggGridByCrack: [egg0, egg1, egg2] },
       { id: "f1", name: "꼬마 전기여우", stageName: "레전드 유아기", desc: "큰 귀와 번개 꼬리를 가진 귀여운 전기여우!", pal: palFox, grid: makeGrid24([
         "........................",
         "...1111..........1111...",
@@ -607,14 +757,6 @@ function buildLineSprites(kind) {
         "........1222222111111...",
         "........121..121........",
         "........111..111........",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
         "........................"
       ])},
       { id: "f2", name: "번개 꼬리여우", stageName: "레전드 성장기", desc: "온몸에서 스파크가 튀는 민첩한 여우!", pal: palFox, grid: makeGrid24([
@@ -633,14 +775,6 @@ function buildLineSprites(kind) {
         ".......122222221111111..",
         ".......121....121.......",
         ".......111....111.......",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
         "........................"
       ])},
       { id: "f3", name: "썬더 라이트닝 폭스", stageName: "레전드 완전체", desc: "하늘의 번개를 다루는 전설의 수호신!", pal: palFox, grid: makeGrid24([
@@ -659,14 +793,6 @@ function buildLineSprites(kind) {
         ".......122222221111111..",
         ".......1221..1221.......",
         ".......1111..1111.......",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
         "........................"
       ])}
     ];
@@ -674,9 +800,8 @@ function buildLineSprites(kind) {
 
   const palEgg = { "1": "#064e3b", "2": "#34d399", "3": "#10b981", "4": "#d1fae5", "7": "#fbbf24" };
   const palDragon = { "1": "#064e3b", "2": "#10b981", "3": "#059669", "4": "#fef08a", "5": "#0f172a", "6": "#fda4af", "7": "#fbbf24" };
-
   return [
-    { id: "d0", name: "신비한 용의 알", stageName: "레전드 알 (1일차)", desc: "에메랄드와 황금 비늘이 감싸고 있는 전설의 알!", pal: palEgg, grid: eggGrid },
+    { id: "d0", name: "신비한 용의 알", stageName: "레전드 알 (1일차)", desc: "에메랄드와 황금 비늘이 감싸고 있는 전설의 알!", pal: palEgg, grid: egg0, eggGridByCrack: [egg0, egg1, egg2] },
     { id: "d1", name: "알껍질 아기용", stageName: "레전드 유아기", desc: "작은 뿔과 날개가 돋아난 귀여운 아기 드래곤!", pal: palDragon, grid: makeGrid24([
       "........................",
       "......1771......1771....",
@@ -692,15 +817,6 @@ function buildLineSprites(kind) {
       "..........1122211.......",
       ".........1221..1221.....",
       ".........1111..1111.....",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
       "........................"
     ])},
     { id: "d2", name: "창공 와이번", stageName: "레전드 성장기", desc: "넓은 날개를 펴고 하늘을 연습하는 청년 드래곤!", pal: palDragon, grid: makeGrid24([
@@ -718,15 +834,6 @@ function buildLineSprites(kind) {
       "..........11222211......",
       ".........1221..1221.....",
       ".........1111..1111.....",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
       "........................"
     ])},
     { id: "d3", name: "메가 스카이 드래곤", stageName: "레전드 완전체", desc: "황금 왕관과 거대한 날개를 가진 하늘의 제왕 드래곤!", pal: palDragon, grid: makeGrid24([
@@ -744,15 +851,6 @@ function buildLineSprites(kind) {
       ".........11222222211....",
       ".........1221....1221...",
       ".........1111....1111...",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
       "........................"
     ])}
   ];
@@ -761,6 +859,9 @@ function buildLineSprites(kind) {
 const PET_LINES = [
   { id: "turtle", name: "꼬부기 라인", rarity: "normal", unlockText: "기본 알", stages: buildLineSprites("turtle") },
   { id: "chick", name: "삐약이 라인", rarity: "normal", unlockText: "기본 알", stages: buildLineSprites("chick") },
+  { id: "bunny", name: "🐰 토끼 라인", rarity: "normal", unlockText: "기본 알", stages: buildLineSprites("bunny") },
+  { id: "bear", name: "🐻 곰돌이 라인", rarity: "normal", unlockText: "기본 알", stages: buildLineSprites("bear") },
+  { id: "deer", name: "🦌 꽃사슴 라인", rarity: "normal", unlockText: "기본 알", stages: buildLineSprites("deer") },
   { id: "fox", name: "⚡ [레전드] 번개 여우", rarity: "legend", unlockText: "해금 조건: 1주 완주 1회 또는 3일 연속 출석", stages: buildLineSprites("fox") },
   { id: "dragon", name: "👑 [레전드] 스카이 드래곤", rarity: "legend", unlockText: "해금 조건: 완전체 2마리 달성 또는 골든타임 5회", stages: buildLineSprites("dragon") }
 ];
@@ -1025,7 +1126,7 @@ function getCurrentPetStage() {
 }
 
 function isLineUnlocked(lineId) {
-  if (lineId === "turtle" || lineId === "chick") return true;
+  if (["turtle", "chick", "bunny", "bear", "deer"].includes(lineId)) return true;
   if (lineId === "fox") return state.graduatedPets.length >= 1 || state.streakDays >= 3;
   if (lineId === "dragon") return state.graduatedPets.length >= 2 || state.goldenCount >= 5;
   return false;
@@ -1055,22 +1156,48 @@ function playBeep(type) {
   } catch (e) {}
 }
 
-// ================= 24x24 도트 스프라이트 & 실루엣 렌더러 =================
-function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 0, flipX = false) {
+// ================= 24x24 도트 스프라이트 · 알 금/흔들림 · 방 산책 렌더러 =================
+function getEggCrackLevel() {
+  const total = state.tasks.length;
+  if (total === 0) return 0;
+  const doneOrWait = state.tasks.filter(t => t.status === "done" || t.status === "waiting").length;
+  const ratio = doneOrWait / total;
+  if (ratio >= 0.6) return 2;
+  if (ratio > 0) return 1;
+  return 0;
+}
+
+function getEffectiveStageGrid(stageObj, stIdx) {
+  if (stIdx === 0 && Array.isArray(stageObj.eggGridByCrack)) {
+    const lvl = getEggCrackLevel();
+    return stageObj.eggGridByCrack[lvl] || stageObj.grid;
+  }
+  return stageObj.grid;
+}
+
+function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 0, flipX = false, tiltAngle = 0, stIdx = 1) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const cols = (stageObj.grid && stageObj.grid[0]) ? stageObj.grid[0].length : 24;
-  const rows = stageObj.grid ? stageObj.grid.length : 24;
+  const gridToDraw = getEffectiveStageGrid(stageObj, stIdx);
+  const cols = (gridToDraw && gridToDraw[0]) ? gridToDraw[0].length : 24;
+  const rows = gridToDraw ? gridToDraw.length : 24;
   const ox = Math.floor((canvas.width - cols * scale) / 2);
   const oy = Math.floor((canvas.height - rows * scale) / 2) + bobOffset;
+
+  ctx.save();
+  if (tiltAngle !== 0) {
+    ctx.translate(canvas.width / 2, canvas.height * 0.72);
+    ctx.rotate(tiltAngle);
+    ctx.translate(-canvas.width / 2, -canvas.height * 0.72);
+  }
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const srcC = flipX ? (cols - 1 - c) : c;
-      const ch = stageObj.grid[r][srcC];
+      const ch = gridToDraw[r][srcC];
       if (!ch || ch === ".") continue;
       ctx.fillStyle = silhouette ? "#1e293b" : (stageObj.pal[ch] || "#ffffff");
       ctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
@@ -1084,6 +1211,7 @@ function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 
     ctx.textBaseline = "middle";
     ctx.fillText("?", canvas.width / 2, canvas.height / 2);
   }
+  ctx.restore();
 }
 
 let petAnimTimer = null;
@@ -1091,9 +1219,21 @@ let petFrame = 0;
 let roomWalkX = 112;
 let roomWalkDir = 1;
 let playBoostFrames = 0;
+let petNudgeFrames = 0;
 
 function triggerRoomPlay() {
   playBoostFrames = 8;
+}
+
+function nudgeRoomPet() {
+  playBeep("btn");
+  petNudgeFrames = 4;
+  if (playBoostFrames === 0) playBoostFrames = 2;
+  const canvas = document.getElementById("lcdPetCanvas");
+  const { stage, stIdx } = getCurrentPetStage();
+  if (canvas) {
+    drawPetSprite(canvas, stage, 4, false, -5, stIdx > 0 && roomWalkDir < 0, stIdx === 0 ? 0.14 : 0, stIdx);
+  }
 }
 
 function startPetAnimation() {
@@ -1103,9 +1243,10 @@ function startPetAnimation() {
     const canvas = document.getElementById("lcdPetCanvas");
     if (!canvas) return;
     const { stage, stIdx } = getCurrentPetStage();
+    const crackLvl = getEggCrackLevel();
 
     if (stIdx > 0) {
-      const stepPx = playBoostFrames > 0 ? 12 : 6;
+      const stepPx = playBoostFrames > 0 ? 11 : 5;
       roomWalkX += stepPx * roomWalkDir;
       if (roomWalkX > 205) { roomWalkX = 205; roomWalkDir = -1; }
       if (roomWalkX < 18)  { roomWalkX = 18;  roomWalkDir = 1; }
@@ -1115,11 +1256,25 @@ function startPetAnimation() {
     }
 
     canvas.style.left = `${roomWalkX}px`;
-    const bob = playBoostFrames > 0
-      ? (petFrame % 2 === 0 ? -7 : 0)
-      : (petFrame % 2 === 0 ? 0 : -3);
+
+    let bob = 0;
+    let tilt = 0;
+    if (stIdx === 0) {
+      const shaking = crackLvl > 0 || petNudgeFrames > 0;
+      if (shaking) {
+        tilt = (petFrame % 2 === 0 ? 1 : -1) * (crackLvl >= 2 || petNudgeFrames > 0 ? 0.13 : 0.07);
+        bob = petFrame % 2 === 0 ? -2 : 0;
+      }
+      if (petNudgeFrames > 0) petNudgeFrames--;
+    } else {
+      bob = playBoostFrames > 0
+        ? (petFrame % 2 === 0 ? -7 : 0)
+        : (petFrame % 2 === 0 ? 0 : -3);
+      if (petNudgeFrames > 0) petNudgeFrames--;
+    }
+
     const flip = stIdx > 0 && roomWalkDir < 0;
-    drawPetSprite(canvas, stage, 4, false, bob, flip);
+    drawPetSprite(canvas, stage, 4, false, bob, flip, tilt, stIdx);
 
     const ctx = canvas.getContext("2d");
     if (playBoostFrames > 0) {
@@ -1306,8 +1461,9 @@ function selectPetLine(lineId) {
 }
 
 function renderHomeTab(box) {
-  const { line, stage } = getCurrentPetStage();
+  const { line, stage, stIdx } = getCurrentPetStage();
   const golden = checkGoldenTime();
+  const crackLvl = getEggCrackLevel();
   const hearts = "♥".repeat(state.hunger) + "♡".repeat(5 - state.hunger);
   const stars = "★".repeat(state.happy) + "☆".repeat(5 - state.happy);
 
@@ -1322,6 +1478,8 @@ function renderHomeTab(box) {
   let speech = "";
   if (state.graduatedLock) speech = "🎓 완전체 졸업 완료! [C]로 새 알을 선택하거나 방에서 놀아주세요!";
   else if (state.poopCount > 0) speech = "💩 어제 못 한 숙제 때문에 배가 아파요! 숙제하고 [C]청소 눌러줘!";
+  else if (stIdx === 0 && crackLvl >= 2) speech = "🥚 알에 금이 꽤 갔어요! 곧 깨어날 것 같아요! (알을 터치해 봐!)";
+  else if (stIdx === 0 && crackLvl === 1) speech = "🥚 숙제해서 알에 살짝 금이 가며 흔들려요! (터치해보세요)";
   else if (golden.active) speech = "⚡ 지금 자투리 골든타임! 지금 인증하면 +50P에 황금열매(🌟) 줘요!";
   else if (isGameUnlocked) speech = "🎉 오늘 미션 100% 승인 완료! 게임 30분 입장권이 열렸어요!";
   else if (state.hunger <= 2) speech = "🍙 배가 고파요~ 숙제 1개만 끝내고 간식 주세요!";
@@ -1342,7 +1500,7 @@ function renderHomeTab(box) {
           <div class="lcd-canvas-wrap">
             <div style="position:absolute;top:6px;left:10px;font-size:13px;opacity:0.85;">🪟</div>
             <div style="position:absolute;top:6px;right:10px;font-size:13px;opacity:0.85;">🧸</div>
-            <canvas id="lcdPetCanvas" class="px-canvas" width="96" height="96"></canvas>
+            <canvas id="lcdPetCanvas" class="px-canvas" width="96" height="96" style="cursor:pointer;" onclick="nudgeRoomPet()"></canvas>
           </div>
           <div class="lcd-info">
             <div class="pet-name-row">
@@ -1579,17 +1737,18 @@ function renderDexTab(box) {
   box.innerHTML = html;
 
   PET_LINES.forEach(line => {
-    line.stages.forEach(st => {
+    line.stages.forEach((st, idx) => {
       const cv = document.getElementById(`dexCv_${st.id}`);
       const isOpen = state.unlockedStages.includes(st.id);
-      drawPetSprite(cv, st, 2, !isOpen, 0);
+      drawPetSprite(cv, st, 2, !isOpen, 0, false, 0, idx);
     });
   });
 }
 
 function inspectDexStage(lineId, stageId) {
   const line = PET_LINES.find(l => l.id === lineId);
-  const st = line.stages.find(s => s.id === stageId);
+  const stIdx = line.stages.findIndex(s => s.id === stageId);
+  const st = line.stages[stIdx];
   const isOpen = state.unlockedStages.includes(stageId);
 
   showModal(`
@@ -1603,7 +1762,7 @@ function inspectDexStage(lineId, stageId) {
     </div>
     <button class="modal-btn" onclick="closeModal()">닫기</button>
   `);
-  drawPetSprite(document.getElementById("inspectCv"), st, 4, !isOpen, 0);
+  drawPetSprite(document.getElementById("inspectCv"), st, 4, !isOpen, 0, false, 0, stIdx);
 }
 
 // ================= 탭 3: 수찬이 주간 시간표 & 자투리 골든타임 =================
@@ -1650,17 +1809,6 @@ let aiProblemImgBase64 = null;
 let aiHintStep = 0;
 let lastAiSignature = "";
 
-function setHintNumberOnly(numText) {
-  const inp = document.getElementById("aiProblemInput");
-  if (!inp) return;
-  inp.value = numText;
-  aiHintStep = 0;
-  lastAiSignature = "";
-  const btn = document.getElementById("aiStepBtn");
-  if (btn) btn.textContent = "💡 1단계 힌트 보기";
-  inp.focus();
-}
-
 function appendHintChip(text) {
   const inp = document.getElementById("aiProblemInput");
   if (!inp) return;
@@ -1682,25 +1830,26 @@ function openAiHintModal(prefill = "") {
     <h2>📷 모르는 문제 힌트 선생님</h2>
     <div class="modal-sub">
       문제 페이지를 찍거나 앨범에서 고른 뒤,<br>
-      <strong>알고 싶은 문제 번호</strong>를 고르거나 적으면 <strong>1 → 2 → 3단계 힌트</strong>를 알려줄게요!
+      <strong>알고 싶은 문제 번호</strong>를 적어주면 <strong>1 → 2 → 3단계 힌트</strong>를 알려줄게요!
     </div>
     <input type="file" accept="image/*" id="aiProblemFile" style="display:none;" onchange="handleAiProblemFile(this)">
     <button class="modal-btn gold" style="margin-bottom:8px;" onclick="document.getElementById('aiProblemFile').click()">📷 카메라 촬영 / 🖼️ 앨범에서 고르기</button>
     <img id="aiImgPreview" class="proof-preview" style="display:none;">
 
     <div id="aiGuideBanner" style="background:rgba(56,189,248,0.14); border:1.5px solid #38bdf8; border-radius:11px; padding:9px 10px; margin:6px 0 8px; text-align:left; font-size:12px; color:#e0f2fe; line-height:1.45;">
-      ✏️ <strong>알고 싶은 문제 번호를 눌러보거나 적어줘!</strong><br>
-      <span style="color:#bae6fd;">한 페이지에 문제가 여러 개 있으면 번호(예: <b>4-1번</b>, <b>4-2번</b>)를 정확히 지정해줘야 딱 그 문제만 알려줘!</span>
+      ✏️ <strong>알고 싶은 문제 번호나 할 말을 적어줘!</strong><br>
+      <span style="color:#bae6fd;">한 페이지에 문제가 여러 개 있으면 번호(예: <b>4-2번</b>)를 꼭 써줘야 딱 그 문제를 알려줄 수 있어!</span>
     </div>
 
     <div class="chip-row" style="margin-top:0; margin-bottom:6px;">
-      <button type="button" class="preset-chip" style="border-color:var(--gold);color:var(--gold);" onclick="setHintNumberOnly('4-1번')">4-1번</button>
-      <button type="button" class="preset-chip" style="border-color:var(--gold);color:var(--gold);" onclick="setHintNumberOnly('4-2번')">4-2번</button>
+      <button type="button" class="preset-chip" onclick="appendHintChip('맨 위 문제')">맨 위 문제</button>
+      <button type="button" class="preset-chip" onclick="appendHintChip('가운데 문제')">가운데 문제</button>
+      <button type="button" class="preset-chip" onclick="appendHintChip('맨 아래 문제')">맨 아래 문제</button>
       <button type="button" class="preset-chip" onclick="appendHintChip('식 세우는 법')">식 세우기</button>
-      <button type="button" class="preset-chip" onclick="appendHintChip('뜻·해석')">뜻·해석</button>
+      <button type="button" class="preset-chip" onclick="appendHintChip('뜻/해석')">뜻·해석</button>
     </div>
 
-    <input type="text" id="aiProblemInput" class="form-input" style="border-color:var(--gold); font-weight:700;" value="${prefill}" placeholder="예: 4-1번 / 4-2번 / 3번">
+    <input type="text" id="aiProblemInput" class="form-input" style="border-color:var(--gold); font-weight:700;" value="${prefill}" placeholder="예: 4-2번 문제 / 3번 식을 어떻게 세워요?">
     <div id="aiHintOutput" class="hint-step-box" style="display:none;"></div>
     <button class="modal-btn" id="aiStepBtn" onclick="requestAiHint()">💡 1단계 힌트 보기</button>
     <button class="modal-btn sec" onclick="closeModal()">닫기</button>
@@ -1732,11 +1881,14 @@ function handleAiProblemFile(input) {
       if (banner) {
         banner.style.background = "rgba(251, 191, 36, 0.18)";
         banner.style.borderColor = "#fbbf24";
-        banner.innerHTML = `👇 <strong>사진 준비 완료! 몇 번 문제가 궁금해?</strong><br><span style="color:#fef08a;">위 <b>4-1번 / 4-2번</b> 버튼을 누르거나 아래 칸에 번호를 적고 <b>1단계 힌트 보기</b>를 눌러줘!</span>`;
+        banner.innerHTML = `👇 <strong>사진 준비 완료! 몇 번 문제가 궁금해?</strong><br><span style="color:#fef08a;">아래 칸에 <b>알고 싶은 문제 번호(예: 4-2번)</b>나 궁금한 점을 적고 <b>1단계 힌트 보기</b>를 눌러줘!</span>`;
       }
 
       const btn = document.getElementById("aiStepBtn");
       if (btn) btn.textContent = "💡 1단계 힌트 보기";
+
+      const inp = document.getElementById("aiProblemInput");
+      if (inp) inp.focus();
     };
     img.src = e.target.result;
   };
@@ -1785,15 +1937,14 @@ async function requestAiHint() {
     const promptText = `당신은 초등학교 4학년 남학생(수찬이)을 돕는 다정하고 똑똑한 AI 학습 코치입니다.
 [절대 규칙]
 1. 어떤 경우에도 최종 정답, 답 번호, 또는 최종 계산 숫자를 절대 직접 말하지 마세요.
-2. 학생이 요청한 문제 지정은 정확히 "${q || "(미지정)"}" 입니다.
-   - 사진 속에 4번, 4-1번, 4-2번 등 여러 문제가 함께 있더라도, 학생이 "${q}"를 지정했다면 **반드시 "${q}"에 해당하는 문제만** 읽고 설명하세요. (예: 학생이 "4-1" 또는 "4-1번"을 지정했으면 4-2번을 절대 설명하지 말고 4-1번만 설명하세요.)
-   - 답변의 맨 첫 줄에는 반드시 \`📌 [선택한 문제: ${q || "사진 확인"}]\`를 그대로 적어주세요. 임의로 다른 번호로 바꾸지 마세요.
-   - 만약 학생이 문제 번호를 전혀 적지 않았고("${q}"가 비어 있음) 사진에 문제가 2개 이상 보인다면, 엉뚱한 문제를 추측해서 풀지 말고 사진에 보이는 문제 번호들을 알려주면서 "위 칸에 알고 싶은 문제 번호를 적고 버튼을 다시 누르면 딱 그 문제만 힌트를 줄게! 😊"라고 안내하세요.
+2. 한 페이지 사진에 여러 문제가 함께 찍혀 있을 수 있습니다.
+   - 학생이 지정한 문제 번호/위치/메모: "${q || "(지정 안 함)"}"
+   - 만약 학생이 특정 문제 번호나 위치(예: "4-2번", "맨 아래 문제")를 적었다면, **반드시 그 문제 하나만** 찾아서 설명하고 다른 번호 문제는 절대 설명하지 마세요. 답변 첫 줄에 \`📌 [확인한 문제: OO번]\`을 먼저 적어주세요.
+   - 만약 학생이 문제 번호를 적지 않았고("${q}"가 비어 있음) 사진에 문제가 2개 이상 보인다면, 엉뚱한 문제를 추측해서 설명하지 말고 사진에 보이는 문제 번호들을 먼저 알려주면서 "사진에 [보이는 번호들] 문제가 함께 있네! 위 칸에 **알고 싶은 문제 번호**를 적고 버튼을 다시 누르면 딱 그 문제만 힌트를 줄게! 😊"라고 다정하게 안내하세요. (단, 사진에 문제가 1개만 있다면 바로 1단계 힌트를 주세요.)
 3. 학생이 스스로 생각해서 풀 수 있도록 현재 [${aiHintStep}단계 힌트]만 초등학생 눈높이로 2~3문장으로 쉽게 설명해 주세요.
    - 1단계 힌트: 지정한 문제에서 구하려는 것이 무엇인지, 어떤 조건(숫자·단서)에 밑줄을 그어야 하는지 독해 길잡이만 주기.
    - 2단계 힌트: 지정한 문제를 풀 때 꼭 필요한 핵심 개념이나 공식(단위 바꾸기, 통분, 가장 큰/작은 식 만들기 원리 등)과 첫 번째 식 세우는 방향 알려주기.
-   - 3단계 힌트: 지정한 문제의 숫자를 아주 작고 쉬운 숫자로 바꾼 비슷한 예시를 하나 들어, 같은 순서로 계산해 보도록 유도하기.
-4. 수식은 절대 $, \div, \times, \Box, \frac 같은 LaTeX 코드를 쓰지 말고, 반드시 일반 기호(+, -, ×, ÷, □, 분수는 1/2 형태)만 사용해 주세요.`;
+   - 3단계 힌트: 지정한 문제의 숫자를 아주 작고 쉬운 숫자로 바꾼 비슷한 예시를 하나 들어, 같은 순서로 계산해 보도록 유도하기.`;
 
     const parts = [{ text: promptText }];
     if (aiProblemImgBase64) {
@@ -1844,10 +1995,7 @@ async function requestAiHint() {
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fullModel}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            generationConfig: { temperature: 0.1 },
-            contents: [{ parts }]
-          })
+          body: JSON.stringify({ contents: [{ parts }] })
         });
         const data = await resp.json();
         if (data?.error) {
@@ -1857,14 +2005,12 @@ async function requestAiHint() {
             : rawErr;
           continue;
         }
-        let txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (txt) {
           if (!q && /알고 싶은 문제 번호/.test(txt)) {
             lastAiSignature = "";
             aiHintStep = 0;
             if (btn) btn.textContent = "💡 1단계 힌트 보기";
-          } else if (q) {
-            txt = txt.replace(/^📌\s*\[선택한 문제:[^\]]*\]/m, `📌 [선택한 문제: ${q}]`);
           }
           const cleanTxt = txt
             .replace(/\$/g, "")
@@ -1918,18 +2064,6 @@ function verifyParentPinAndOpen() {
     const inp = document.getElementById("parentPinInput");
     if (inp) { inp.value = ""; inp.focus(); }
   }
-}
-
-function saveParentPinOnly() {
-  const nextPin = (document.getElementById("newParentPinInput")?.value || "").trim();
-  if (!/^\d{4}$/.test(nextPin)) {
-    alert("비밀번호는 숫자 4자리로 입력해 주세요! (예: 2580)");
-    return;
-  }
-  state.parentPin = nextPin;
-  saveState();
-  alert(`✅ 어른 비밀번호가 [${nextPin}]으로 변경되었습니다!`);
-  openParentModal(true);
 }
 
 function openParentModal(unlocked = false) {
@@ -2167,7 +2301,62 @@ function copyFamilyShareLink() {
   }
 }
 
-// 앱 시작 시 및 화면으로 돌아올 때 자동 최신화
+
+// ================= 💰 포인트 상점 (방 꾸미기 & 간식 교환) =================
+function openPointShopModal() {
+  showModal(`
+    <h2>💰 포인트 상점 (내 포인트: ${state.points.toLocaleString()}P)</h2>
+    <div class="modal-sub">숙제와 골든타임으로 모은 포인트로 <strong>간식·황금열매</strong>를 사거나 <strong>펫 방 럭키 찬스</strong>를 쓸 수 있어요!</div>
+    <div style="background:#0f172a;border:1.5px solid #334b78;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="text-align:left;">
+        <strong style="font-size:13.5px;color:#fff;">🍙 간식 1개</strong>
+        <div style="font-size:11px;color:var(--muted);">[B]로 먹이주기 · 배부름/기분 +1</div>
+      </div>
+      <button class="btn-sm btn-proof" onclick="buyShopItem('food', 80)">80P 구매</button>
+    </div>
+    <div style="background:#0f172a;border:1.5px solid #334b78;border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="text-align:left;">
+        <strong style="font-size:13.5px;color:var(--gold);">🌟 황금 무지개 열매 1개</strong>
+        <div style="font-size:11px;color:var(--muted);">[B]로 먹이주기 · 배부름/기분 +2</div>
+      </div>
+      <button class="btn-sm btn-wait" onclick="buyShopItem('goldFood', 150)">150P 구매</button>
+    </div>
+    <div style="background:#0f172a;border:1.5px solid #334b78;border-radius:12px;padding:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="text-align:left;">
+        <strong style="font-size:13.5px;color:var(--green);">✨ 펫 방 럭키 찬스</strong>
+        <div style="font-size:11px;color:var(--muted);">방에서 신나게 놀고 기분 +1 (보유 ${state.happy}/5)</div>
+      </div>
+      <button class="btn-sm btn-done" onclick="buyShopItem('play', 50)">50P 놀기</button>
+    </div>
+    <button class="modal-btn sec" onclick="closeModal()">닫기</button>
+  `);
+}
+
+function buyShopItem(kind, cost) {
+  if (state.points < cost) {
+    alert(`포인트가 조금 부족해요! (${cost}P 필요) 숙제를 인증하면 포인트가 쌓여요.`);
+    return;
+  }
+  state.points -= cost;
+  if (kind === "food") {
+    state.food++;
+    alert("🍙 간식 1개를 구매했어요! [B] 버튼으로 먹여주세요.");
+  } else if (kind === "goldFood") {
+    state.goldFood++;
+    alert("🌟 황금 무지개 열매 1개를 구매했어요!");
+  } else if (kind === "play") {
+    state.happy = Math.min(5, state.happy + 1);
+    saveState();
+    renderMain();
+    closeModal();
+    triggerRoomPlay();
+    return;
+  }
+  saveState();
+  renderHeader();
+  openPointShopModal();
+}
+
 renderMain();
 if (state.firebaseUrl) {
   pullFromFirebase(true);
