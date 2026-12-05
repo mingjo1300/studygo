@@ -15,12 +15,10 @@
     --shell-dark: #132640;
     --lcd-bg: #c6d8b3;
     --lcd-dark: #1f2d16;
-    --lcd-mid: #536b42;
     --accent: #38bdf8;
     --gold: #fbbf24;
     --green: #34d399;
     --red: #f87171;
-    --purple: #c084fc;
     --card: #18253d;
     --card2: #213252;
     --text: #f1f5f9;
@@ -52,31 +50,31 @@
 
   /* Top Bar */
   .topbar {
-    padding: 10px 14px 8px;
+    padding: 10px 12px 8px;
     background: rgba(15, 23, 42, 0.96);
     border-bottom: 1.5px solid #263859;
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    display: flex; justify-content: space-between; align-items: center; gap: 5px;
     position: sticky; top: 0; z-index: 20;
   }
   .brand {
-    display: flex; align-items: center; gap: 6px;
-    font-weight: 900; font-size: 14px; color: #fff;
+    display: flex; align-items: center; gap: 5px;
+    font-weight: 900; font-size: 13.5px; color: #fff;
   }
   .brand-tag {
     background: var(--gold); color: #1c1300;
     font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
   }
-  .top-stats { display: flex; align-items: center; gap: 6px; }
+  .top-stats { display: flex; align-items: center; gap: 5px; }
   .stat-pill {
     background: #1e2d4a; border: 1px solid #334b78;
-    padding: 4px 9px; border-radius: 99px;
-    font-size: 12px; font-weight: 800; color: var(--gold);
+    padding: 4px 8px; border-radius: 99px;
+    font-size: 11.5px; font-weight: 800; color: var(--gold);
   }
   .stat-pill.food { color: var(--green); }
   .icon-btn {
-    width: 32px; height: 32px; border-radius: 9px;
+    width: 31px; height: 31px; border-radius: 9px;
     background: #1e2d4a; border: 1px solid #334b78;
-    color: #e2e8f0; font-size: 15px; cursor: pointer;
+    color: #e2e8f0; font-size: 14px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     position: relative;
   }
@@ -149,7 +147,7 @@
     display: flex; align-items: center; gap: 10px;
   }
   .lcd-canvas-wrap {
-    width: 120px; height: 104px; flex-shrink: 0;
+    width: 116px; height: 100px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
     background: rgba(0,0,0,0.06); border-radius: 8px;
   }
@@ -218,7 +216,7 @@
   }
   .task-card.overdue-card { border-color: rgba(248, 113, 113, 0.65); background: #261b2e; }
   .task-card.waiting-card { border-color: var(--gold); background: #262436; }
-  .task-card.done-card { border-color: rgba(52, 211, 153, 0.45); background: #142b33; opacity: 0.82; }
+  .task-card.done-card { border-color: rgba(52, 211, 153, 0.45); background: #142b33; opacity: 0.85; }
 
   .t-title { font-size: 14px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .t-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
@@ -288,7 +286,7 @@
   .nav-btn span.ico { font-size: 18px; }
   .nav-btn.active { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
 
-  /* Modals & Full Overlays */
+  /* Modals */
   .modal-bg {
     position: fixed; inset: 0; background: rgba(6, 11, 23, 0.88);
     z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px;
@@ -310,7 +308,6 @@
   .modal-btn.green { background: var(--green); color: #05261b; }
   .modal-btn.gold { background: var(--gold); color: #1c1300; }
 
-  /* Parent Easy Input Form */
   .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 10px; text-align: left; }
   .preset-chip {
     background: #223454; border: 1.5px solid #395587; color: #e2e8f0;
@@ -328,10 +325,10 @@
   .hint-step-box {
     background: #0f172a; border: 1.5px solid #334b78;
     border-radius: 12px; padding: 12px; text-align: left;
-    margin: 10px 0; font-size: 13px; line-height: 1.55; color: #f1f5f9;
+    margin: 10px 0; font-size: 13.5px; line-height: 1.55; color: #f1f5f9;
   }
   .proof-preview {
-    max-width: 100%; max-height: 180px; border-radius: 10px;
+    max-width: 100%; max-height: 190px; border-radius: 10px;
     border: 1.5px solid #3b5587; margin: 8px auto; display: block;
   }
 </style>
@@ -347,6 +344,7 @@
     <div class="top-stats">
       <div class="stat-pill">💰 <span id="ptText">0</span>P</div>
       <div class="stat-pill food">🍙 <span id="foodText">0</span> · 🌟 <span id="goldFoodText">0</span></div>
+      <button class="icon-btn" title="최신 상태 새로고침" onclick="manualSync()">🔄</button>
       <button class="icon-btn" title="부모님 확인 & 숙제 등록" onclick="openParentModal()">
         ⚙️
         <span class="badge-dot" id="pendingBadge" style="display:none;">0</span>
@@ -360,7 +358,7 @@
     <button class="nav-btn active" onclick="switchTab('home', this)"><span class="ico">🥚</span><span>다마고치</span></button>
     <button class="nav-btn" onclick="switchTab('dex', this)"><span class="ico">📖</span><span>펫 도감</span></button>
     <button class="nav-btn" onclick="switchTab('sched', this)"><span class="ico">📅</span><span>주간시간표</span></button>
-    <button class="nav-btn" onclick="openAiHintModal()"><span class="ico">🤖</span><span>AI 힌트</span></button>
+    <button class="nav-btn" onclick="openAiHintModal()"><span class="ico">📷</span><span>문제 힌트</span></button>
   </div>
 </div>
 
@@ -822,11 +820,15 @@ function getTodayStr(offsetDays = 0) {
 
 function loadState() {
   try {
+    const params = new URLSearchParams(window.location.search);
+    const fbFromUrl = params.get("fb");
+
     const raw = localStorage.getItem("study_gotchi_suchan_v1");
     if (!raw) {
       const init = JSON.parse(JSON.stringify(DEFAULT_STATE));
       init.lastDate = getTodayStr();
       init.tasks = buildDailyTasksForDate(init, new Date());
+      if (fbFromUrl) init.firebaseUrl = fbFromUrl.trim();
       return init;
     }
     const p = JSON.parse(raw);
@@ -835,9 +837,11 @@ function loadState() {
       ...p,
       templates: p.templates || JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
       tasks: p.tasks || [],
+      hintLogs: p.hintLogs || [],
       unlockedStages: p.unlockedStages || ["t0", "t1", "c0", "c1"],
       graduatedPets: p.graduatedPets || []
     };
+    if (fbFromUrl) merged.firebaseUrl = fbFromUrl.trim();
     rolloverDayIfNeeded(merged);
     return merged;
   } catch (e) {
@@ -911,21 +915,35 @@ async function syncToFirebaseIfConfigured() {
   } catch (e) {}
 }
 
-async function pullFromFirebase() {
-  if (!state.firebaseUrl) { alert("설정에서 클라우드 주소를 먼저 입력해 주세요."); return; }
+async function pullFromFirebase(silent = false) {
+  if (!state.firebaseUrl) {
+    if (!silent) alert("⚙️ 설정에서 클라우드 DB 주소를 먼저 입력해 주세요.");
+    return;
+  }
   try {
     const url = state.firebaseUrl.replace(/\/$/, "") + "/suchan_gotchi.json";
     const res = await fetch(url);
     const data = await res.json();
-    if (data && data.tasks) {
-      state = { ...state, ...data };
+    if (data && Array.isArray(data.tasks)) {
+      const keepFb = state.firebaseUrl;
+      const keepGem = state.geminiKey || data.geminiKey || "";
+      state = { ...state, ...data, firebaseUrl: keepFb, geminiKey: data.geminiKey || keepGem };
+      rolloverDayIfNeeded(state);
       localStorage.setItem("study_gotchi_suchan_v1", JSON.stringify(state));
       renderMain();
-      alert("✅ 최신 숙제·승인 상태를 불러왔습니다!");
+      if (!silent) alert("✅ 최신 숙제·인증 상태를 불러왔습니다!");
+    } else if (!silent) {
+      await syncToFirebaseIfConfigured();
+      alert("✅ 클라우드 연결 완료! 현재 목록을 서버에 등록했습니다.");
     }
   } catch (e) {
-    alert("불러오기 실패: 인터넷 연결과 주소를 확인해 주세요.");
+    if (!silent) alert("동기화 실패: 인터넷 연결과 Firebase 주소를 확인해 주세요.");
   }
+}
+
+function manualSync() {
+  playBeep("btn");
+  pullFromFirebase(false);
 }
 
 function checkGoldenTime() {
@@ -1006,11 +1024,7 @@ function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 
     for (let c = 0; c < 16; c++) {
       const ch = stageObj.grid[r][c];
       if (ch === ".") continue;
-      if (silhouette) {
-        ctx.fillStyle = "#1e293b";
-      } else {
-        ctx.fillStyle = stageObj.pal[ch] || "#ffffff";
-      }
+      ctx.fillStyle = silhouette ? "#1e293b" : (stageObj.pal[ch] || "#ffffff");
       ctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
     }
   }
@@ -1261,7 +1275,7 @@ function renderHomeTab(box) {
           ${isGameUnlocked ? '🎮 오늘의 게임 30분 입장권 발급 완료!' : `🎮 게임 입장권 목표 (${approvedCount}/${totalCount} 승인)`}
         </div>
         <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">
-          ${isGameUnlocked ? '엄마에게 이 화면을 보여주고 즐겁게 게임하세요!' : '어제 못 한 숙제 + 오늘 할 일을 완료하고 엄마 확인을 받으세요'}
+          ${isGameUnlocked ? '엄마·할머니께 이 화면을 보여주고 즐겁게 게임하세요!' : '어제 못 한 숙제 + 오늘 할 일을 완료하고 엄마 확인을 받으세요'}
         </div>
         <div class="gp-bar"><div class="gp-fill" style="width:${passPct}%;"></div></div>
       </div>
@@ -1278,7 +1292,7 @@ function renderHomeTab(box) {
   html += `
     <div class="sec-head">
       <span>📌 오늘(${dowName}) 해야 할 미션</span>
-      <span style="color:var(--gold); cursor:pointer;" onclick="openQuickAddModal()">+ 숙제 추가</span>
+      <span style="color:var(--gold); cursor:pointer;" onclick="openParentModal()">+ 숙제 추가</span>
     </div>
   `;
   todayTasks.forEach(t => { html += renderTaskCardHtml(t); });
@@ -1298,7 +1312,7 @@ function renderTaskCardHtml(t) {
     btnHtml = `<button class="btn-sm btn-done" onclick="viewTaskDetail('${t.id}')">완료됨</button>`;
   } else if (t.status === "waiting") {
     cardCls = "waiting-card";
-    statusBadge = `<span class="t-tag gold">⏳ 엄마 확인중</span>`;
+    statusBadge = `<span class="t-tag gold">⏳ 확인중</span>`;
     btnHtml = `<button class="btn-sm btn-wait" onclick="viewTaskDetail('${t.id}')">대기중</button>`;
   } else {
     cardCls = t.isOverdue ? "overdue-card" : "";
@@ -1306,7 +1320,7 @@ function renderTaskCardHtml(t) {
       ? `<span class="t-tag red">어제 이월</span>`
       : `<span class="t-tag">${t.deadline}</span>`;
     btnHtml = `
-      <button class="btn-sm btn-hint" onclick="openAiHintModal('${t.book} - ${t.detail}')">💡힌트</button>
+      <button class="btn-sm btn-hint" onclick="openAiHintModal('${t.book} (${t.detail})')">📷힌트</button>
       <button class="btn-sm btn-proof" onclick="openProofModal('${t.id}')">📸인증</button>
     `;
   }
@@ -1327,6 +1341,7 @@ function renderTaskCardHtml(t) {
   `;
 }
 
+// ================= 숙제 완료 사진 인증 (아이용) =================
 let pendingProofDataUrl = null;
 
 function openProofModal(taskId) {
@@ -1339,13 +1354,13 @@ function openProofModal(taskId) {
     <h2>📸 숙제 완료 인증하기</h2>
     <div class="modal-sub">
       <strong>${t.book}</strong> (${t.detail})<br>
-      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 사진이나 메모를 올려 엄마에게 보내세요."}
+      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 페이지를 사진으로 찍어 보내세요."}
     </div>
     <input type="file" accept="image/*" capture="environment" id="proofFile" style="display:none;" onchange="handleProofFile(this)">
     <button class="modal-btn sec" style="margin-bottom:8px;" onclick="document.getElementById('proofFile').click()">📷 숙제 사진 찍기 / 앨범 선택</button>
     <img id="proofImgPreview" class="proof-preview" style="display:none;">
-    <input type="text" id="proofNoteInput" class="form-input" placeholder="한줄 메모 (예: 다 풀고 채점까지 했어요!)">
-    <button class="modal-btn green" onclick="submitProof('${t.id}')">🚀 엄마에게 인증 보내기</button>
+    <input type="text" id="proofNoteInput" class="form-input" placeholder="한줄 메모 (안 적어도 돼요!)">
+    <button class="modal-btn green" onclick="submitProof('${t.id}')">🚀 인증 보내기</button>
     <button class="modal-btn sec" onclick="closeModal()">취소</button>
   `);
 }
@@ -1357,13 +1372,13 @@ function handleProofFile(input) {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
-      const maxW = 420;
+      const maxW = 520;
       const scale = Math.min(1, maxW / img.width);
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * scale);
       c.height = Math.round(img.height * scale);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      pendingProofDataUrl = c.toDataURL("image/jpeg", 0.65);
+      pendingProofDataUrl = c.toDataURL("image/jpeg", 0.68);
       const prev = document.getElementById("proofImgPreview");
       if (prev) { prev.src = pendingProofDataUrl; prev.style.display = "block"; }
     };
@@ -1397,7 +1412,7 @@ function submitProof(taskId) {
   showModal(`
     <h2>🎉 인증 전송 완료!</h2>
     <div class="modal-sub">
-      엄마에게 인증샷을 보냈습니다!<br>
+      엄마·할머니께 인증샷을 보냈습니다!<br>
       즉시 보상으로 <strong>${golden.active ? '🌟 황금 무지개 열매 +1' : '🍙 간식 +1'}</strong>을 얻었어요!<br>
       [B] 버튼을 눌러 펫에게 먹여주세요!
     </div>
@@ -1527,52 +1542,123 @@ function toggleTestGolden() {
   renderMain();
 }
 
-// ================= 🤖 AI 3단계 소크라테스 힌트 튜터 =================
+// ================= 📷 사진 촬영 기반 AI 3단계 힌트 튜터 (타자 불필요) =================
+let aiProblemImgBase64 = null;
+let aiHintStep = 0;
+let lastAiSignature = "";
+
 function openAiHintModal(prefill = "") {
+  aiProblemImgBase64 = null;
+  aiHintStep = 0;
+  lastAiSignature = "";
+
   showModal(`
-    <h2>🤖 AI 힌트 선생님 (정답 비밀!)</h2>
-    <div class="modal-sub">모르는 문제를 적어주면 <strong>정답 대신 푸는 힌트만 3단계</strong>로 알려줄게요!</div>
-    <input type="text" id="aiProblemInput" class="form-input" value="${prefill}" placeholder="예: 디딤돌 5-1 분수 비교 문제 / 모르는 영어 문장">
+    <h2>📷 모르는 문제 힌트 선생님</h2>
+    <div class="modal-sub">
+      타자 칠 필요 없어요! <strong>모르는 문제 페이지를 사진으로 찍으면</strong><br>
+      정답은 비밀로 하고 <strong>1단계 → 2단계 → 3단계</strong> 힌트만 알려줄게요!
+    </div>
+    <input type="file" accept="image/*" capture="environment" id="aiProblemFile" style="display:none;" onchange="handleAiProblemFile(this)">
+    <button class="modal-btn gold" style="margin-bottom:8px;" onclick="document.getElementById('aiProblemFile').click()">📷 모르는 문제 페이지 찍기 / 앨범</button>
+    <img id="aiImgPreview" class="proof-preview" style="display:none;">
+    <input type="text" id="aiProblemInput" class="form-input" value="${prefill}" placeholder="문제 번호만 살짝 (안 적어도 돼요! 예: 3번)">
     <div id="aiHintOutput" class="hint-step-box" style="display:none;"></div>
-    <button class="modal-btn" onclick="requestAiHint()">💡 힌트 단계별로 보기</button>
+    <button class="modal-btn" id="aiStepBtn" onclick="requestAiHint()">💡 1단계 힌트 보기</button>
     <button class="modal-btn sec" onclick="closeModal()">닫기</button>
   `);
 }
 
-let builtInHintStep = 0;
-let lastHintQuery = "";
+function handleAiProblemFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 800;
+      const scale = Math.min(1, maxW / img.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const fullDataUrl = c.toDataURL("image/jpeg", 0.78);
+      aiProblemImgBase64 = fullDataUrl.split(",")[1];
+      aiHintStep = 0;
+      const prev = document.getElementById("aiImgPreview");
+      if (prev) { prev.src = fullDataUrl; prev.style.display = "block"; }
+      const btn = document.getElementById("aiStepBtn");
+      if (btn) btn.textContent = "💡 1단계 힌트 보기";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 
 async function requestAiHint() {
   const q = (document.getElementById("aiProblemInput")?.value || "").trim();
-  if (!q) { alert("문제 내용을 간단히 적어주세요!"); return; }
+  if (!aiProblemImgBase64 && !q) {
+    alert("먼저 '📷 모르는 문제 페이지 찍기' 버튼으로 문제를 찍어주세요!");
+    return;
+  }
+
+  const sig = (aiProblemImgBase64 ? aiProblemImgBase64.slice(0, 40) : "") + "|" + q;
+  if (sig !== lastAiSignature) {
+    aiHintStep = 1;
+    lastAiSignature = sig;
+  } else {
+    aiHintStep = Math.min(3, aiHintStep + 1);
+  }
+
   const out = document.getElementById("aiHintOutput");
+  const btn = document.getElementById("aiStepBtn");
   out.style.display = "block";
 
-  if (q !== lastHintQuery) {
-    builtInHintStep = 1;
-    lastHintQuery = q;
-  } else {
-    builtInHintStep = Math.min(3, builtInHintStep + 1);
+  if (btn) {
+    btn.textContent = aiHintStep < 3
+      ? `💡 다음 (${aiHintStep + 1}단계) 힌트 더 보기`
+      : "💡 3단계 핵심 힌트 다시 보기";
+  }
+
+  if (aiHintStep === 1) {
+    state.hintLogs.unshift({
+      time: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }),
+      note: q || (aiProblemImgBase64 ? "사진 문제 질문" : "교재 질문")
+    });
+    state.hintLogs = state.hintLogs.slice(0, 10);
+    saveState();
   }
 
   if (state.geminiKey) {
-    out.innerHTML = "🤔 힌트를 생각하고 있어요...";
+    out.innerHTML = `🤔 선생님이 문제를 살펴보고 <strong>${aiHintStep}단계 힌트</strong>를 준비하고 있어요...`;
     try {
+      const promptText = `당신은 초등학교 4학년 남학생(수찬이)을 돕는 다정하고 똑똑한 AI 학습 코치입니다.
+[절대 규칙]
+1. 어떤 경우에도 최종 정답, 답 번호, 또는 최종 계산 숫자를 절대 직접 말하지 마세요.
+2. 학생이 스스로 생각해서 풀 수 있도록 현재 [${aiHintStep}단계 힌트]만 초등학생 눈높이로 2~3문장으로 쉽게 설명해 주세요.
+- 1단계 힌트: 문제에서 구하려는 것이 무엇인지, 어떤 조건(숫자·단서)에 밑줄을 그어야 하는지 독해 길잡이만 주기.
+- 2단계 힌트: 이 문제를 풀 때 꼭 필요한 핵심 개념이나 공식(단위 바꾸기, 통분, 문법 규칙 등)과 첫 번째 식 세우는 방향 알려주기.
+- 3단계 힌트: 문제의 숫자를 아주 작고 쉬운 숫자로 바꾼 비슷한 예시를 하나 들어, 같은 순서로 계산해 보도록 유도하기.
+학생 추가 메모: "${q || "사진 속 문제를 설명해 주세요"}"`;
+
+      const parts = [{ text: promptText }];
+      if (aiProblemImgBase64) {
+        parts.push({
+          inline_data: {
+            mime_type: "image/jpeg",
+            data: aiProblemImgBase64
+          }
+        });
+      }
+
       const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `당신은 초등학교 4학년 남학생을 돕는 다정한 튜터입니다. 절대 정답이나 최종 계산 결과를 말하지 마세요. 문제: "${q}". 현재 ${builtInHintStep}단계 힌트만 2~3문장으로 주세요. (1단계: 문제 조건 밑줄 긋기 유도, 2단계: 핵심 개념·단위 바꾸기 힌트, 3단계: 숫자를 작게 바꾼 비슷한 예시로 식 세우기 유도)`
-            }]
-          }]
-        })
+        body: JSON.stringify({ contents: [{ parts }] })
       });
       const data = await resp.json();
       const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (txt) {
-        out.innerHTML = `<strong>[${builtInHintStep}단계 AI 힌트]</strong><br>${txt.replace(/\n/g, "<br>")}`;
+        out.innerHTML = `<strong style="color:var(--gold);">[${aiHintStep}단계 AI 선생님 힌트]</strong><br>${txt.replace(/\n/g, "<br>")}`;
         return;
       }
     } catch (e) {}
@@ -1582,29 +1668,29 @@ async function requestAiHint() {
   const isKo = /국어|눈높이|독서/i.test(q);
   let msg = "";
   if (isEng) {
-    if (builtInHintStep === 1) msg = "1️⃣ <b>[1단계 · 문장 구조 보기]</b> 먼저 문장에서 '누가(주어)'와 '무엇을 하다(동사)'에 동그라미를 쳐보자!";
-    else if (builtInHintStep === 2) msg = "2️⃣ <b>[2단계 · 시제와 힌트 단어]</b> 문장 끝에 yesterday, tomorrow, every day 같은 시간 힌트 단어가 있는지 찾아볼까?";
+    if (aiHintStep === 1) msg = "1️⃣ <b>[1단계 · 문장 구조 보기]</b> 먼저 문장에서 '누가(주어)'와 '무엇을 하다(동사)'에 동그라미를 쳐보자!";
+    else if (aiHintStep === 2) msg = "2️⃣ <b>[2단계 · 시제와 힌트 단어]</b> 문장 끝에 yesterday, tomorrow, every day 같은 시간 힌트 단어가 있는지 찾아볼까?";
     else msg = "3️⃣ <b>[3단계 · 소리 내어 읽기]</b> 아는 단어 뜻만 먼저 연결해서 우리말로 자연스럽게 뜻을 추측해 보자!";
   } else if (isKo) {
-    if (builtInHintStep === 1) msg = "1️⃣ <b>[1단계 · 질문 핵심 찾기]</b> 문제 끝에서 '알맞은 것'을 고르라고 했는지, '알맞지 않은 것'을 고르라고 했는지 밑줄을 그어보자!";
-    else if (builtInHintStep === 2) msg = "2️⃣ <b>[2단계 · 지문 속 근거 찾기]</b> 지문에서 문제에 나온 낱말과 똑같은 단어가 있는 문장을 손가락으로 짚어보자.";
+    if (aiHintStep === 1) msg = "1️⃣ <b>[1단계 · 질문 핵심 찾기]</b> 문제 끝에서 '알맞은 것'을 고르라고 했는지, '알맞지 않은 것'을 고르라고 했는지 밑줄을 그어보자!";
+    else if (aiHintStep === 2) msg = "2️⃣ <b>[2단계 · 지문 속 근거 찾기]</b> 지문에서 문제에 나온 낱말과 똑같은 단어가 있는 문장을 손가락으로 짚어보자.";
     else msg = "3️⃣ <b>[3단계 · 연결어 확인]</b> '하지만', '그래서', '왜냐하면' 뒤에 나오는 문장에 중요한 이유가 숨어 있어!";
   } else {
-    if (builtInHintStep === 1) msg = "1️⃣ <b>[1단계 · 구하려는 것 밑줄 긋기]</b> 문제를 천천히 다시 읽고, 조건 숫자에 동그라미, 마지막에 구하려는 것에 밑줄을 그어보자!";
-    else if (builtInHintStep === 2) msg = "2️⃣ <b>[2단계 · 단위·분모 맞추기]</b> 단위가 서로 다르거나 분모가 다르면 먼저 같게 통일해야 계산할 수 있어. 어떤 것부터 바꿀까?";
+    if (aiHintStep === 1) msg = "1️⃣ <b>[1단계 · 구하려는 것 밑줄 긋기]</b> 문제를 천천히 다시 읽고, 주어진 숫자에 동그라미, 마지막에 구하려는 것에 밑줄을 그어보자!";
+    else if (aiHintStep === 2) msg = "2️⃣ <b>[2단계 · 단위·분모 맞추기]</b> 단위가 서로 다르거나 분모가 다르면 먼저 같게 통일해야 계산할 수 있어. 어떤 것부터 바꿀까?";
     else msg = "3️⃣ <b>[3단계 · 작은 숫자로 바꿔보기]</b> 복잡한 숫자 대신 '사탕 10개 중 3개'처럼 아주 쉬운 숫자로 바꿔서 식을 먼저 세워보자!";
   }
-  out.innerHTML = `${msg}<br><span style="font-size:11px;color:var(--muted);">(한 번 더 '힌트 보기'를 누르면 다음 단계 힌트가 열려요)</span>`;
+  out.innerHTML = `${msg}<br><span style="font-size:11px;color:var(--muted);">(사진 속 글씨까지 AI가 직접 읽으려면 ⚙️ 설정에서 무료 Gemini 키를 한 번만 등록해 주세요!)</span>`;
 }
 
-// ================= ⚙️ 엄마 전용 관리 모드 (숙제 초간편 입력 + 원격 승인) =================
+// ================= ⚙️ 엄마·할머니 관리 모드 =================
 function openParentModal() {
   const waitingList = state.tasks.filter(t => t.status === "waiting");
   const todoList = state.tasks.filter(t => t.status === "todo");
 
   showModal(`
-    <h2>⚙️ 엄마 관리 & 숙제 입력</h2>
-    <div class="modal-sub">회사에서도 숙제 인증을 승인하고, 새 숙제를 3초 만에 추가할 수 있어요.</div>
+    <h2>⚙️ 엄마 · 할머니 확인 & 숙제 관리</h2>
+    <div class="modal-sub">올라온 인증샷을 확인해 승인하거나, 새 숙제를 3초 만에 추가할 수 있어요.</div>
 
     <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:10px;">
       <strong style="font-size:13px; color:var(--gold);">📸 인증 확인 대기 (${waitingList.length}건)</strong>
@@ -1613,9 +1699,9 @@ function openParentModal() {
         : waitingList.map(t => `
           <div style="border-top:1px solid #243659; padding-top:8px; margin-top:8px;">
             <div style="font-size:13px; font-weight:800; color:#fff;">${t.book} · ${t.detail} ${t.golden ? '⚡골든타임' : ''}</div>
-            <div style="font-size:11.5px; color:var(--muted);">아이 메모: ${t.note}</div>
+            <div style="font-size:11.5px; color:var(--muted);">수찬 메모: ${t.note}</div>
             ${t.photo ? `<img src="${t.photo}" class="proof-preview">` : ""}
-            <input type="text" id="pMsg_${t.id}" class="form-input" style="margin-top:6px;padding:7px;" placeholder="칭찬 한마디 (선택)">
+            <input type="text" id="pMsg_${t.id}" class="form-input" style="margin-top:6px;padding:7px;" placeholder="칭찬 한마디 (예: 참 잘했어!)">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
               <button class="btn-sm" style="background:var(--red);color:#fff;" onclick="rejectTask('${t.id}')">🔁 다시 풀기</button>
               <button class="btn-sm" style="background:var(--green);color:#05261b;" onclick="approveTask('${t.id}')">⭕ 승인 (+${t.pt + (t.golden?50:0)}P)</button>
@@ -1649,11 +1735,17 @@ function openParentModal() {
     </div>
 
     <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:8px;">
-      <strong style="font-size:12.5px; color:var(--muted);">🛠️ 관리 도구 & 원격 동기화</strong>
+      <strong style="font-size:12.5px; color:var(--muted);">🛠️ 원격 동기화 & AI 연결 설정</strong>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+        <button class="btn-sm btn-hint" onclick="openCloudConfig()">☁️ AI·가족공유 설정</button>
         <button class="btn-sm btn-hint" onclick="simulateNextDay()">⏭️ 다음날 진행(테스트)</button>
-        <button class="btn-sm btn-hint" onclick="openCloudConfig()">☁️ 원격 동기화 설정</button>
       </div>
+      ${state.hintLogs && state.hintLogs.length > 0 ? `
+        <div style="margin-top:8px; font-size:11px; color:var(--accent);">최근 수찬이가 AI 힌트 물어본 기록:</div>
+        <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">
+          ${state.hintLogs.slice(0, 3).map(h => `• [${h.time}] ${h.note}`).join("<br>")}
+        </div>
+      ` : ""}
       ${todoList.length > 0 ? `
         <div style="margin-top:8px; font-size:11px; color:var(--muted);">오늘 미완료 항목 삭제:</div>
         <div class="chip-row">
@@ -1664,10 +1756,6 @@ function openParentModal() {
 
     <button class="modal-btn sec" onclick="closeModal()">닫기</button>
   `);
-}
-
-function openQuickAddModal() {
-  openParentModal();
 }
 
 function addCustomTask() {
@@ -1761,27 +1849,55 @@ function simulateNextDay() {
 
 function openCloudConfig() {
   showModal(`
-    <h2>☁️ 원격 동기화 & AI 키 설정</h2>
+    <h2>☁️ AI 선생님 & 가족 실시간 공유 설정</h2>
     <div class="modal-sub">
-      회사 PC/폰과 실시간 연동하려면 무료 Firebase DB URL을 입력하고, AI 힌트용 Gemini API 키를 넣을 수 있습니다. (비워두어도 기기 내에서 모든 기능이 작동합니다)
+      별도 서버 없이 <b>Firebase 무료 주소</b>와 <b>Google AI Studio 키</b>만 넣으면 엄마·할머니·수찬 폰이 모두 연결됩니다!
     </div>
-    <input type="text" id="cfgFbUrl" class="form-input" value="${state.firebaseUrl || ''}" placeholder="Firebase DB URL (예: https://xxx.firebaseio.com)">
-    <input type="password" id="cfgGemKey" class="form-input" value="${state.geminiKey || ''}" placeholder="Gemini API Key (AIza...)">
-    <button class="modal-btn green" onclick="saveCloudConfig()">설정 저장</button>
-    <button class="modal-btn" onclick="pullFromFirebase()">☁️ 클라우드에서 최신 상태 가져오기</button>
+    <div style="text-align:left;font-size:11.5px;color:var(--accent);margin-bottom:3px;">1. 가족 실시간 공유용 Firebase DB URL</div>
+    <input type="text" id="cfgFbUrl" class="form-input" value="${state.firebaseUrl || ''}" placeholder="https://내프로젝트-default-rtdb.firebaseio.com">
+    <div style="text-align:left;font-size:11.5px;color:var(--gold);margin-bottom:3px;">2. 문제 사진 힌트용 Gemini API Key</div>
+    <input type="password" id="cfgGemKey" class="form-input" value="${state.geminiKey || ''}" placeholder="AIzaSy...">
+    <button class="modal-btn green" onclick="saveCloudConfig()">💾 설정 저장 & 동기화</button>
+    <button class="modal-btn gold" onclick="copyFamilyShareLink()">🔗 할머니·수찬 폰 원클릭 연결 링크 복사</button>
     <button class="modal-btn sec" onclick="openParentModal()">뒤로</button>
   `);
 }
 
-function saveCloudConfig() {
+async function saveCloudConfig() {
   state.firebaseUrl = (document.getElementById("cfgFbUrl")?.value || "").trim();
   state.geminiKey = (document.getElementById("cfgGemKey")?.value || "").trim();
   saveState();
-  alert("설정이 저장되었습니다!");
+  if (state.firebaseUrl) await syncToFirebaseIfConfigured();
+  alert("✅ 저장되었습니다! 이제 사진 AI 힌트와 실시간 공유가 작동합니다.");
   openParentModal();
 }
 
+function copyFamilyShareLink() {
+  const fb = (document.getElementById("cfgFbUrl")?.value || state.firebaseUrl || "").trim();
+  if (!fb) {
+    alert("먼저 위 칸에 Firebase DB URL을 입력하고 저장해 주세요!");
+    return;
+  }
+  const baseUrl = window.location.origin + window.location.pathname;
+  const shareUrl = `${baseUrl}?fb=${encodeURIComponent(fb)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      alert("📋 가족 연결 링크가 복사되었습니다!\n카톡으로 할머니와 수찬이 폰에 보내서 한 번만 열어주세요.");
+    }).catch(() => prompt("아래 링크를 복사해 카톡으로 보내주세요:", shareUrl));
+  } else {
+    prompt("아래 링크를 복사해 카톡으로 보내주세요:", shareUrl);
+  }
+}
+
 renderMain();
+if (state.firebaseUrl) {
+  pullFromFirebase(true);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.firebaseUrl) {
+    pullFromFirebase(true);
+  }
+});
 </script>
 </body>
 </html>
