@@ -926,14 +926,8 @@ async function pullFromFirebase(silent = false) {
     const data = await res.json();
     if (data && Array.isArray(data.tasks)) {
       const keepFb = state.firebaseUrl;
-      const localGem = (state.geminiKey || "").trim();
-      const remoteGem = (data.geminiKey || "").trim();
-      state = {
-        ...state,
-        ...data,
-        firebaseUrl: keepFb,
-        geminiKey: localGem || remoteGem
-      };
+      const keepGem = state.geminiKey || data.geminiKey || "";
+      state = { ...state, ...data, firebaseUrl: keepFb, geminiKey: data.geminiKey || keepGem };
       rolloverDayIfNeeded(state);
       localStorage.setItem("study_gotchi_suchan_v1", JSON.stringify(state));
       renderMain();
@@ -1347,7 +1341,7 @@ function renderTaskCardHtml(t) {
   `;
 }
 
-// ================= 숙제 완료 사진 인증 (카메라 + 앨범 선택 모두 지원) =================
+// ================= 숙제 완료 사진 인증 (아이용 · 카메라 + 앨범 지원) =================
 let pendingProofDataUrl = null;
 
 function openProofModal(taskId) {
@@ -1360,7 +1354,7 @@ function openProofModal(taskId) {
     <h2>📸 숙제 완료 인증하기</h2>
     <div class="modal-sub">
       <strong>${t.book}</strong> (${t.detail})<br>
-      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재를 찍거나 앨범에서 사진을 골라 보내세요."}
+      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 페이지를 찍거나 앨범에서 골라 보내세요."}
     </div>
     <input type="file" accept="image/*" id="proofFile" style="display:none;" onchange="handleProofFile(this)">
     <button class="modal-btn sec" style="margin-bottom:8px;" onclick="document.getElementById('proofFile').click()">📷 카메라 촬영 / 🖼️ 앨범에서 선택</button>
@@ -1561,7 +1555,7 @@ function openAiHintModal(prefill = "") {
   showModal(`
     <h2>📷 모르는 문제 힌트 선생님</h2>
     <div class="modal-sub">
-      타자 칠 필요 없어요! <strong>문제 페이지를 찍거나 앨범에서 고르면</strong><br>
+      타자 칠 필요 없어요! <strong>모르는 문제 페이지를 찍거나 앨범에서 고르면</strong><br>
       정답은 비밀로 하고 <strong>1단계 → 2단계 → 3단계</strong> 힌트만 알려줄게요!
     </div>
     <input type="file" accept="image/*" id="aiProblemFile" style="display:none;" onchange="handleAiProblemFile(this)">
@@ -1634,8 +1628,8 @@ async function requestAiHint() {
     saveState();
   }
 
-  const cleanKey = (state.geminiKey || "").trim();
-  let apiErrorMsg = "";
+  const cleanKey = (state.geminiKey || "").replace(/^["']|["']$/g, "").trim();
+  let firstErrorMsg = "";
 
   if (cleanKey) {
     out.innerHTML = `🤔 선생님이 문제를 살펴보고 <strong>${aiHintStep}단계 힌트</strong>를 준비하고 있어요...`;
@@ -1658,17 +1652,50 @@ async function requestAiHint() {
       });
     }
 
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
-    for (const model of models) {
+    // 현재 API 키에서 사용 가능한 Gemini 모델 목록 자동 조회 (ListModels)
+    let candidateModels = [];
+    try {
+      const listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
+      const listData = await listResp.json();
+      if (listData?.error) {
+        firstErrorMsg = listData.error.message || `키 오류 (${listResp.status})`;
+      } else if (Array.isArray(listData?.models)) {
+        const valid = listData.models.filter(m =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes("generateContent") &&
+          /gemini/i.test(m.name) &&
+          !/embedding|imagen|veo|tts|audio|robotics|aqa|bisect|computer-use|deep-research/i.test(m.name)
+        );
+        valid.sort((a, b) => {
+          const score = (name) => {
+            if (/2\.5-flash(?!-image|-tts)/i.test(name)) return 1;
+            if (/3-flash|flash-latest/i.test(name)) return 2;
+            if (/flash/i.test(name)) return 3;
+            return 4;
+          };
+          return score(a.name) - score(b.name);
+        });
+        candidateModels = valid.slice(0, 4).map(m => m.name);
+      }
+    } catch (e) {
+      firstErrorMsg = "Google AI 서버 연결 실패 (인터넷 확인)";
+    }
+
+    if (candidateModels.length === 0 && !firstErrorMsg) {
+      candidateModels = ["models/gemini-2.5-flash", "models/gemini-flash-latest"];
+    }
+
+    for (const modelName of candidateModels) {
       try {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
+        const fullModel = modelName.startsWith("models/") ? modelName : `models/${modelName}`;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fullModel}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts }] })
         });
         const data = await resp.json();
         if (data?.error) {
-          apiErrorMsg = data.error.message || `API 오류 (${resp.status})`;
+          if (!firstErrorMsg) firstErrorMsg = data.error.message || `API 오류 (${resp.status})`;
           continue;
         }
         const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -1677,7 +1704,7 @@ async function requestAiHint() {
           return;
         }
       } catch (e) {
-        apiErrorMsg = "네트워크 연결 오류";
+        if (!firstErrorMsg) firstErrorMsg = "네트워크 연결 오류";
       }
     }
   }
@@ -1700,7 +1727,7 @@ async function requestAiHint() {
   }
 
   const footerNote = cleanKey
-    ? `<span style="font-size:11px;color:var(--red);">⚠️ AI 연결 확인 필요: ${apiErrorMsg || "응답 없음"}</span>`
+    ? `<span style="font-size:11px;color:var(--red);">⚠️ AI 연결 확인 필요: ${firstErrorMsg || "응답 없음"}</span>`
     : `<span style="font-size:11px;color:var(--muted);">(사진 속 글씨까지 AI가 직접 읽으려면 ⚙️ 설정에서 무료 Gemini 키를 한 번만 등록해 주세요!)</span>`;
 
   out.innerHTML = `${msg}<br>${footerNote}`;
@@ -1715,6 +1742,7 @@ function openParentModal() {
     <h2>⚙️ 엄마 · 할머니 확인 & 숙제 관리</h2>
     <div class="modal-sub">올라온 인증샷을 확인해 승인하거나, 새 숙제를 3초 만에 추가할 수 있어요.</div>
 
+    <!-- 1. 승인 대기 중인 숙제 확인 -->
     <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:10px;">
       <strong style="font-size:13px; color:var(--gold);">📸 인증 확인 대기 (${waitingList.length}건)</strong>
       ${waitingList.length === 0
@@ -1734,6 +1762,7 @@ function openParentModal() {
       }
     </div>
 
+    <!-- 2. 원터치 새 숙제 추가 -->
     <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:10px;">
       <strong style="font-size:13px; color:var(--accent);">➕ 오늘/이번주 숙제 빠른 추가</strong>
       <div class="chip-row">
@@ -1757,6 +1786,7 @@ function openParentModal() {
       <button class="modal-btn" style="margin-top:0;" onclick="addCustomTask()">+ 숙제 리스트에 추가</button>
     </div>
 
+    <!-- 3. 관리 유틸 -->
     <div style="text-align:left; background:#0f172a; border-radius:12px; padding:10px; margin-bottom:8px;">
       <strong style="font-size:12.5px; color:var(--muted);">🛠️ 원격 동기화 & AI 연결 설정</strong>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
