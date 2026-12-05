@@ -147,9 +147,15 @@
     display: flex; align-items: center; gap: 10px;
   }
   .lcd-canvas-wrap {
-    width: 116px; height: 100px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.06); border-radius: 8px;
+    width: 100%; height: 112px;
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 68%, rgba(139,92,46,0.22) 68%, rgba(139,92,46,0.34) 100%);
+    border-radius: 10px;
+    margin-bottom: 6px;
+  }
+  .lcd-canvas-wrap canvas {
+    position: absolute; bottom: 4px; left: 112px;
+    transition: left 0.42s linear;
   }
   .lcd-screen.color-mode .lcd-canvas-wrap { background: rgba(255,255,255,0.07); }
   .lcd-info { flex: 1; min-width: 0; }
@@ -368,364 +374,395 @@
 </div>
 
 <script>
-// ================= 4종 펫 진화 트리 (16x16 도트 스프라이트 · 도감 그림자 지원) =================
-const PET_LINES = [
-  {
-    id: "turtle", name: "꼬부기 라인", rarity: "normal", unlockText: "기본 알",
-    stages: [
-      { id: "t0", name: "물방울 알", stageName: "알 (1일차)", desc: "촉촉한 물방울 무늬가 있는 알. 첫날 숙제를 마치면 부화합니다!",
-        pal: { C: "#1e3a8a", M: "#38bdf8", L: "#e0f2fe", E: "#0f172a", R: "#fbbf24" },
-        grid: [
-          "......CCCC......",
-          "....CCLLLLCC....",
-          "...CLLLLLLLLC...",
-          "..CLLMMLLMMLLC..",
-          "..CLMMMMMMMMLC..",
-          ".CLMMLLLLLLMMLC.",
-          ".CLMLLMMMMLLMLC.",
-          ".CLMLMMMMMMLMLC.",
-          ".CLMMLLLLLLMMLC.",
-          ".CLMMMMMMMMMMLC.",
-          "..CLMMLLLLMMLLC.",
-          "..CLLLLLLLLLLC..",
-          "...CCLLLLLLCC...",
-          ".....CCCCCC.....",
-          "................",
-          "................"
-        ]
-      },
-      { id: "t1", name: "꼬마 거북", stageName: "유아기 (2~3일차)", desc: "아장아장 걷는 귀여운 아기 거북이. 공부할 때마다 등껍질이 단단해져요.",
-        pal: { C: "#0f172a", M: "#38bdf8", L: "#fef08a", E: "#0f172a", R: "#b45309" },
-        grid: [
-          "....CCCCC.......",
-          "...CMMMMMC......",
-          "..CMEEMMMMC.....",
-          "..CMMMMMMMCC....",
-          "..CLLLLLLCRRC...",
-          "...CCCCCCRRRRCC.",
-          "....CLLLLRRRRRRC",
-          "...CMLLLLRRRRRRC",
-          "..CMMCLLLCCCCCCC",
-          "..CCC.CLLLC.....",
-          ".....CMMCCMC....",
-          ".....CCC.CCC....",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      },
-      { id: "t2", name: "단단 등껍질 거북", stageName: "성장기 (4~5일차)", desc: "멋진 등껍질과 꼬리가 자라난 성장기 거북! 어려운 수학 문제도 거뜬해요.",
-        pal: { C: "#0f172a", M: "#0284c7", L: "#fde047", E: "#ffffff", R: "#92400e" },
-        grid: [
-          "...CCCCCC.......",
-          "..CMMMMMMC......",
-          ".CMEEMMMMMCC....",
-          ".CMMMMMMMMCRRC..",
-          ".CLLLLLLLLRRRRCC",
-          "..CCCCCCCCRRRRRC",
-          ".CMMCLLLLLRRRRRC",
-          "CMMMCLLLLLRRRRRC",
-          "CCCC.CLLLLCCCCCC",
-          "....CMMMCCMMCC..",
-          "...CMMMMC.CMMMC.",
-          "...CCCCC..CCCCC.",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      },
-      { id: "t3", name: "쌍대포 바다거북", stageName: "완전체 (6~7일차)", desc: "등껍질에 물대포를 장착한 바다의 수호거북! 일주일 숙제 완주의 증거입니다.",
-        pal: { C: "#0f172a", M: "#0369a1", L: "#fef08a", E: "#ef4444", R: "#94a3b8" },
-        grid: [
-          "......CC...CC...",
-          "..CCCCC.C.CRRC..",
-          ".CMMMMMCCCRRRCC.",
-          "CMEEMMMMCRRRRRRC",
-          "CMMMMMMMCCCCCCCC",
-          "CLLLLLLLLRRRRRRC",
-          ".CCCCCCCCRRRRRRC",
-          "CMMMCLLLLRRRRRRC",
-          "CMMMCLLLLLCCCCCC",
-          "CCCC.CLLLLLLCC..",
-          "....CMMMMCCMMMC.",
-          "...CMMMMMC.CMMMC",
-          "...CCCCCC..CCCCC",
-          "................",
-          "................",
-          "................"
-        ]
-      }
-    ]
-  },
-  {
-    id: "chick", name: "삐약이 라인", rarity: "normal", unlockText: "기본 알",
-    stages: [
-      { id: "c0", name: "노란 별빛 알", stageName: "알 (1일차)", desc: "따뜻한 온기가 느껴지는 노란 알. 첫날 미션을 완수하면 깨어납니다!",
-        pal: { C: "#78350f", M: "#fbbf24", L: "#fef9c3", E: "#0f172a", R: "#f97316" },
-        grid: [
-          "......CCCC......",
-          "....CCLLLLCC....",
-          "...CLLLLLLLLC...",
-          "..CLLMLLLLMMLLC.",
-          "..CLMMMLLMMMMLC.",
-          ".CLMMMMRRMMMMLC.",
-          ".CLMMMRRRRMMMLC.",
-          ".CLMMMMRRMMMMLC.",
-          ".CLMMMMMMMMMMLC.",
-          ".CLLMMMMMMMMLLC.",
-          "..CLLMMMMMMLLC..",
-          "..CLLLLLLLLLLC..",
-          "...CCLLLLLLCC...",
-          ".....CCCCCC.....",
-          "................",
-          "................"
-        ]
-      },
-      { id: "c1", name: "삐약 병아리", stageName: "유아기 (2~3일차)", desc: "머리 위 솜털이 귀여운 병아리. 아침 자투리 시간에 부지런히 움직여요.",
-        pal: { C: "#0f172a", M: "#facc15", L: "#fef08a", E: "#0f172a", R: "#f97316" },
-        grid: [
-          "......CC........",
-          ".....CMMC.......",
-          "....CMMMMC......",
-          "...CMEEMMMCC....",
-          "..CMMMMMMMRRCC..",
-          "..CMMMMMMMRRCC..",
-          "...CLLLLLLCC....",
-          "..CMLLLLLLMC....",
-          "..CMLLLLLLMC....",
-          "...CLLLLLLC.....",
-          "....CCCCCC......",
-          "....CR..CR......",
-          "...CRR..CRR.....",
-          "................",
-          "................",
-          "................"
-        ]
-      },
-      { id: "c2", name: "꼬꼬 파이터", stageName: "성장기 (4~5일차)", desc: "붉은 벼슬과 날개가 돋아난 씩씩한 파이터! 밀린 숙제도 단숨에 해치워요.",
-        pal: { C: "#0f172a", M: "#f97316", L: "#fde047", E: "#ffffff", R: "#ef4444" },
-        grid: [
-          ".....CRRC.......",
-          "....CRRRRC......",
-          "...CMMMMMMC.....",
-          "..CMEEMMMMLLCC..",
-          "..CMMMMMMMLLLCC.",
-          "...CLLLLLLCCCC..",
-          "..CMMLLLLLMMC...",
-          ".CMMMLLLLLMMMC..",
-          ".CMMCLLLLLCMMC..",
-          "..CC.CLLLC.CC...",
-          ".....CLLLC......",
-          "....CRR.CRR.....",
-          "...CRRR.CRRR....",
-          "................",
-          "................",
-          "................"
-        ]
-      },
-      { id: "c3", name: "불꽃 피닉스", stageName: "완전체 (6~7일차)", desc: "타오르는 황금 날개를 펼친 전설의 불새! 일주일 연속 성실함의 상징입니다.",
-        pal: { C: "#0f172a", M: "#ef4444", L: "#fde047", E: "#38bdf8", R: "#f97316" },
-        grid: [
-          "....CRRRRC......",
-          "...CRLLLLRC.....",
-          "..CMMEEMMMLLCC..",
-          ".CCMMMMMMMLLLCC.",
-          "CRRCCLLLLLLCCC..",
-          "CRRRCLLLLLLCRRC.",
-          "CRRR.CLLLLCRRRRC",
-          ".CC..CLLLLCRRRRC",
-          "....CMLLLLCCRCC.",
-          "....CMMLLMMC....",
-          "....CRR..CRR....",
-          "...CRRR..CRRR...",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      }
-    ]
-  },
-  {
-    id: "fox", name: "⚡ [레전드] 번개 여우", rarity: "legend", unlockText: "해금 조건: 1주 완주 1회 또는 3일 연속 출석",
-    stages: [
-      { id: "f0", name: "스파크 번개 알", stageName: "레전드 알 (1일차)", desc: "짜릿한 번개 무늬가 빛나는 레전드 알!",
-        pal: { C: "#1e1b4b", M: "#facc15", L: "#fef9c3", E: "#0f172a", R: "#38bdf8" },
-        grid: [
-          "......CCCC......",
-          "....CCLLLLCC....",
-          "...CLLRLLLLLC...",
-          "..CLLRRLLLLLLC..",
-          "..CLRRRMMMMMLC..",
-          ".CLMMRRRMMMMMLC.",
-          ".CLMMMRRRMMMMLC.",
-          ".CLMMMMRRMMMMLC.",
-          ".CLMMMMRMMMMMLC.",
-          ".CLMMMMMMMMMMLC.",
-          "..CLMMMMMMMMLLC.",
-          "..CLLLLLLLLLLC..",
-          "...CCLLLLLLCC...",
-          ".....CCCCCC.....",
-          "................",
-          "................"
-        ]
-      },
-      { id: "f1", name: "꼬마 전기여우", stageName: "레전드 유아기", desc: "큰 귀와 번개 꼬리를 가진 레전드 아기 여우!",
-        pal: { C: "#0f172a", M: "#facc15", L: "#ffffff", E: "#0f172a", R: "#38bdf8" },
-        grid: [
-          "..CC........CC..",
-          ".CMMC......CMMC.",
-          ".CMMMC....CMMMC.",
-          "..CMMMCCCCMMMC..",
-          "..CMEEMMMMEEMC..",
-          "..CMMMMRRMMMMC..",
-          "...CLLLLLLLLC...",
-          "...CMLLLLLLMC.CC",
-          "...CMLLLLLLMC.CR",
-          "....CLLLLLLC.CRR",
-          "....CMMCCMMC.CC.",
-          "....CCC..CCC....",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      },
-      { id: "f2", name: "번개 꼬리여우", stageName: "레전드 성장기", desc: "온몸에서 황금 스파크가 튀는 민첩한 여우!",
-        pal: { C: "#0f172a", M: "#eab308", L: "#fef9c3", E: "#ef4444", R: "#38bdf8" },
-        grid: [
-          ".CCC........CCC.",
-          "CRMMC......CMMRC",
-          "CMMMMC....CMMMMC",
-          ".CMMMMCCCCMMMMC.",
-          ".CMEEMMMMMMEEMC.",
-          "..CMMMMMMMMMMC..",
-          "..CLLLLLLLLLLC..",
-          ".CMMLLLLLLLLMMC.",
-          ".CMMCLLLLLLCCRR.",
-          "..CC.CMMMMC.CRRC",
-          ".....CM..MC.CC..",
-          "....CCC..CCC....",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      },
-      { id: "f3", name: "썬더 라이트닝 폭스", stageName: "레전드 완전체", desc: "하늘의 번개를 다루는 전설의 수호신! 최고난도 문제도 두렵지 않아요.",
-        pal: { C: "#0f172a", M: "#facc15", L: "#ffffff", E: "#38bdf8", R: "#60a5fa" },
-        grid: [
-          "CRCC........CCRC",
-          "CRMMC......CMMRC",
-          "CMMMMC.CC.CMMMMC",
-          ".CMMMMCRRCCMMMC.",
-          ".CMEEMMMMMMEEMC.",
-          "..CMMMMMMMMMMC..",
-          ".CLLLLLLLLLLLLCC",
-          "CMMMLLLLLLLLMRRC",
-          "CMMCLLLLLLLLCRRC",
-          "CCC.CMMMMMMC.CRC",
-          "....CMM..MMC.CC.",
-          "...CCCC..CCCC...",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      }
-    ]
-  },
-  {
-    id: "dragon", name: "👑 [레전드] 스카이 드래곤", rarity: "legend", unlockText: "해금 조건: 완전체 2마리 달성 또는 골든타임 5회",
-    stages: [
-      { id: "d0", name: "신비한 용의 알", stageName: "레전드 알 (1일차)", desc: "에메랄드와 황금 비늘이 감싸고 있는 전설의 드래곤 알!",
-        pal: { C: "#064e3b", M: "#10b981", L: "#a7f3d0", E: "#0f172a", R: "#fbbf24" },
-        grid: [
-          "......CCCC......",
-          "....CCLLLLCC....",
-          "...CLLRLLRLLLC..",
-          "..CLLRRLLRRLLLC.",
-          "..CLMMMMMMMMMLC.",
-          ".CLMMMRRRRMMMMLC",
-          ".CLMMRRRRRRMMMLC",
-          ".CLMMMRRRRMMMMLC",
-          ".CLMMMMMMMMMMLC.",
-          ".CLLMMMMMMMMLLC.",
-          "..CLLMMMMMMLLC..",
-          "..CLLLLLLLLLLC..",
-          "...CCLLLLLLCC...",
-          ".....CCCCCC.....",
-          "................",
-          "................"
-        ]
-      },
-      { id: "d1", name: "알껍질 아기용", stageName: "레전드 유아기", desc: "작은 뿔과 날개가 돋아난 귀여운 아기 드래곤!",
-        pal: { C: "#0f172a", M: "#10b981", L: "#fde047", E: "#0f172a", R: "#f97316" },
-        grid: [
-          "....CC....CC....",
-          "...CRRC..CRRC...",
-          "....CMMMMMMC....",
-          "...CMEEMMMMEC...",
-          "...CMMMMMMMMC...",
-          "....CLLLLLLC....",
-          "..CCCMLLLLMC....",
-          ".CRRCLLLLLLMC...",
-          "..CC.CLLLLLLC...",
-          ".....CMMCCMMC...",
-          "....CMMMC.CMMC..",
-          "....CCCC..CCCC..",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      },
-      { id: "d2", name: "창공 와이번", stageName: "레전드 성장기", desc: "넓은 날개를 펴고 하늘을 연습하는 청년 드래곤!",
-        pal: { C: "#0f172a", M: "#059669", L: "#fef08a", E: "#ef4444", R: "#fbbf24" },
-        grid: [
-          "....CC....CC....",
-          "...CRRC..CRRC...",
-          "....CMMMMMMC....",
-          "...CMEEMMMMEC...",
-          "CCCCCMMMMMMCCCCC",
-          "CRRRCCLLLLCCRRRC",
-          "CRRRCLLLLLLCRRRC",
-          ".CCC.CLLLLLC.CC.",
-          ".....CLLLLLC....",
-          "....CMMMCCMMMC..",
-          "...CMMMMC.CMMMC.",
-          "...CCCCC..CCCCC.",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      },
-      { id: "d3", name: "메가 스카이 드래곤", stageName: "레전드 완전체", desc: "황금 왕관과 거대한 날개를 가진 하늘의 제왕 드래곤!",
-        pal: { C: "#0f172a", M: "#047857", L: "#fde047", E: "#38bdf8", R: "#f59e0b" },
-        grid: [
-          "...CR..CR..CR...",
-          "...CRRRRRRRRC...",
-          "....CMMMMMMC....",
-          "...CMEEMMMMEC...",
-          "CCCCCMMMMMMCCCCC",
-          "CRRRRCLLLLCRRRRC",
-          "CRRRRCLLLLCRRRRC",
-          "CRRR.CLLLLLC.RRC",
-          ".CC..CLLLLLC..C.",
-          "....CMMMMCCMMMC.",
-          "...CMMMMMC.CMMMC",
-          "...CCCCCC..CCCCC",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      }
-    ]
+// ================= 24x24 정교한 도트 펫 생성기 =================
+function makeGrid24(rows) {
+  return rows.map(r => r.padEnd(24, ".").slice(0, 24));
+}
+
+function buildLineSprites(kind) {
+  const eggGrid = makeGrid24([
+    "........................",
+    "..........1111..........",
+    "........11222211........",
+    ".......1224442221.......",
+    "......124477744221......",
+    ".....12247777742221.....",
+    ".....12224777422221.....",
+    "....1232224442223221....",
+    "....1233222222223321....",
+    "....1233322442233321....",
+    "....1233322442233321....",
+    "....1233222222223321....",
+    "....1232222222223221....",
+    ".....12233222233221.....",
+    ".....12233333333221.....",
+    "......1223333333221.....",
+    ".......122233322221.....",
+    "........1122222211......",
+    "..........111111........",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ]);
+
+  if (kind === "turtle") {
+    const palEgg = { "1": "#1e3a8a", "2": "#7dd3fc", "3": "#38bdf8", "4": "#f0f9ff", "7": "#fbbf24" };
+    const palBaby = { "1": "#1e293b", "2": "#38bdf8", "3": "#0284c7", "4": "#fef08a", "5": "#0f172a", "6": "#fda4af", "7": "#b45309" };
+    const palTeen = { "1": "#0f172a", "2": "#0284c7", "3": "#0369a1", "4": "#fde047", "5": "#0f172a", "6": "#fb7185", "7": "#92400e" };
+    const palAdult = { "1": "#0f172a", "2": "#0369a1", "3": "#075985", "4": "#fef08a", "5": "#ef4444", "6": "#fb923c", "7": "#cbd5e1" };
+
+    return [
+      { id: "t0", name: "물방울 알", stageName: "알 (1일차)", desc: "물방울 무늬가 반짝이는 알. 첫날 숙제를 마치면 깨어납니다!", pal: palEgg, grid: eggGrid },
+      { id: "t1", name: "꼬마 거북", stageName: "유아기 (2~3일차)", desc: "큰 눈과 통통한 볼이 귀여운 아기 거북이!", pal: palBaby, grid: makeGrid24([
+        "........................",
+        "......111111............",
+        ".....12242221...........",
+        "....1255225521..........",
+        "....1256225621..........",
+        "....12226622211111......",
+        ".....12222222177771.....",
+        "......1111111722271.....",
+        ".....14444441722271.....",
+        "....147747741777771.....",
+        "...1244444441111111.....",
+        "..1221444444222321......",
+        "..1221144441223321......",
+        "...11..11111.1221.......",
+        "..............111.......",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])},
+      { id: "t2", name: "단단 등껍질 거북", stageName: "성장기 (4~5일차)", desc: "멋진 등껍질과 씩씩한 표정을 갖춘 성장기 거북!", pal: palTeen, grid: makeGrid24([
+        "........................",
+        ".....1111111............",
+        "....122422221...........",
+        "...12552225521..........",
+        "...12562225621..........",
+        "...1222266222111111.....",
+        "....1222222217722771....",
+        ".....111111117722771....",
+        "....1447774441777771....",
+        "...14774447741777771....",
+        "..124444444441111111....",
+        ".1222144444442223321....",
+        ".1222114444412233321....",
+        "..11..1111111.122321....",
+        "...............1111.....",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])},
+      { id: "t3", name: "쌍대포 바다거북", stageName: "완전체 (6~7일차)", desc: "등껍질 양쪽에 물대포를 장착한 바다의 수호거북!", pal: palAdult, grid: makeGrid24([
+        "........................",
+        "..........1111...1111...",
+        ".....1111177711.17771...",
+        "....12242217711117771...",
+        "...12552225521111111....",
+        "...125622256217722771...",
+        "...122226622217722771...",
+        "....1222222211777771....",
+        "....1447774441777771....",
+        "...14774447741111111....",
+        "..124444444442223321....",
+        ".1222144444442233321....",
+        ".1222114444411223321....",
+        "..11..1111111..1111.....",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])}
+    ];
   }
+
+  if (kind === "chick") {
+    const palEgg = { "1": "#78350f", "2": "#fde047", "3": "#facc15", "4": "#fef9c3", "7": "#fb923c" };
+    const palBaby = { "1": "#451a03", "2": "#fde047", "3": "#facc15", "4": "#fef9c3", "5": "#0f172a", "6": "#fda4af", "7": "#fb923c" };
+    const palTeen = { "1": "#291506", "2": "#fb923c", "3": "#ea580c", "4": "#fde047", "5": "#0f172a", "6": "#fecdd3", "7": "#ef4444" };
+    const palAdult = { "1": "#1c1917", "2": "#ef4444", "3": "#dc2626", "4": "#fef08a", "5": "#0284c7", "6": "#fde047", "7": "#f59e0b" };
+
+    return [
+      { id: "c0", name: "노란 별빛 알", stageName: "알 (1일차)", desc: "따뜻한 별빛 무늬가 감싸고 있는 알!", pal: palEgg, grid: eggGrid },
+      { id: "c1", name: "삐약 병아리", stageName: "유아기 (2~3일차)", desc: "머리 위 솜털이 뽀송뽀송한 아기 병아리!", pal: palBaby, grid: makeGrid24([
+        "........................",
+        ".........1111...........",
+        "........124421..........",
+        ".......12222221.........",
+        "......1222222221........",
+        ".....122552255221.......",
+        ".....122562256221.......",
+        ".....122266772221.......",
+        "......12227772221.......",
+        ".....124444444421.......",
+        "....1224444444221.......",
+        "....1222444442221.......",
+        ".....11222222211........",
+        ".......171...171........",
+        "......1771...1771.......",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])},
+      { id: "c2", name: "꼬꼬 파이터", stageName: "성장기 (4~5일차)", desc: "붉은 벼슬과 날개가 돋아난 씩씩한 성장기!", pal: palTeen, grid: makeGrid24([
+        "........................",
+        "........1771............",
+        ".......177771...........",
+        "......12222221..........",
+        ".....12255225521........",
+        "....122266227771........",
+        "...14422222224441.......",
+        "..1444122222214441......",
+        "...111.1244421.111......",
+        "......122444221.........",
+        ".....12224442221........",
+        "......112222211.........",
+        ".......171..171.........",
+        "......1771..1771........",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])},
+      { id: "c3", name: "불꽃 피닉스", stageName: "완전체 (6~7일차)", desc: "타오르는 황금 날개를 펼친 전설의 불새!", pal: palAdult, grid: makeGrid24([
+        "........................",
+        ".......1777771..........",
+        "......1744774471........",
+        ".....122552255221.......",
+        "...177222662222771......",
+        "..17774122222147771.....",
+        ".1777744122214477771....",
+        "..111144412214441111....",
+        "......11224442211.......",
+        ".......122444221........",
+        "........1122211.........",
+        ".......171...171........",
+        "......1771...1771.......",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])}
+    ];
+  }
+
+  if (kind === "fox") {
+    const palEgg = { "1": "#1e1b4b", "2": "#fde047", "3": "#facc15", "4": "#fef9c3", "7": "#38bdf8" };
+    const palFox = { "1": "#1e1b4b", "2": "#facc15", "3": "#eab308", "4": "#ffffff", "5": "#0f172a", "6": "#fda4af", "7": "#38bdf8" };
+
+    return [
+      { id: "f0", name: "스파크 번개 알", stageName: "레전드 알 (1일차)", desc: "번개 무늬가 반짝이는 레전드 알!", pal: palEgg, grid: eggGrid },
+      { id: "f1", name: "꼬마 전기여우", stageName: "레전드 유아기", desc: "큰 귀와 번개 꼬리를 가진 귀여운 전기여우!", pal: palFox, grid: makeGrid24([
+        "........................",
+        "...1111..........1111...",
+        "..124221........122421..",
+        "..1242221......1222421..",
+        "...122222111111222221...",
+        "....12222222222222221...",
+        "....12255222222552221...",
+        "....12256224422562221...",
+        ".....12222444422222111..",
+        "......11224444221117771.",
+        ".......1244444421177271.",
+        ".......122444422117771..",
+        "........1222222111111...",
+        "........121..121........",
+        "........111..111........",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])},
+      { id: "f2", name: "번개 꼬리여우", stageName: "레전드 성장기", desc: "온몸에서 스파크가 튀는 민첩한 여우!", pal: palFox, grid: makeGrid24([
+        "........................",
+        "..1771............1771..",
+        "..12421..........122421.",
+        "...124221......1222421..",
+        "...122222111111222221...",
+        "....12222222222222221...",
+        "....12255222222552221...",
+        "....12256224422562221...",
+        ".....12222444422222111..",
+        "......12224444221177771.",
+        ".....122244444221177271.",
+        "......11224444221177771.",
+        ".......122222221111111..",
+        ".......121....121.......",
+        ".......111....111.......",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])},
+      { id: "f3", name: "썬더 라이트닝 폭스", stageName: "레전드 완전체", desc: "하늘의 번개를 다루는 전설의 수호신!", pal: palFox, grid: makeGrid24([
+        "........................",
+        "..17771..........17771..",
+        "..124721........127421..",
+        "...12422111..111222421..",
+        "...122222177771222221...",
+        "....12222227722222221...",
+        "....12255222222552221...",
+        "....12256224422562221...",
+        "...1222224444422222111..",
+        "..122222444444221177771.",
+        "..122212444444221177271.",
+        "...1111224444221177771..",
+        ".......122222221111111..",
+        ".......1221..1221.......",
+        ".......1111..1111.......",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ])}
+    ];
+  }
+
+  const palEgg = { "1": "#064e3b", "2": "#34d399", "3": "#10b981", "4": "#d1fae5", "7": "#fbbf24" };
+  const palDragon = { "1": "#064e3b", "2": "#10b981", "3": "#059669", "4": "#fef08a", "5": "#0f172a", "6": "#fda4af", "7": "#fbbf24" };
+
+  return [
+    { id: "d0", name: "신비한 용의 알", stageName: "레전드 알 (1일차)", desc: "에메랄드와 황금 비늘이 감싸고 있는 전설의 알!", pal: palEgg, grid: eggGrid },
+    { id: "d1", name: "알껍질 아기용", stageName: "레전드 유아기", desc: "작은 뿔과 날개가 돋아난 귀여운 아기 드래곤!", pal: palDragon, grid: makeGrid24([
+      "........................",
+      "......1771......1771....",
+      ".......1221....1221.....",
+      "........1222222221......",
+      ".......122552255221.....",
+      ".......122562256221.....",
+      "........1222662221......",
+      ".....177124444421.......",
+      "....1777124444421.......",
+      ".....111122444221.......",
+      ".........12222221.......",
+      "..........1122211.......",
+      ".........1221..1221.....",
+      ".........1111..1111.....",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................"
+    ])},
+    { id: "d2", name: "창공 와이번", stageName: "레전드 성장기", desc: "넓은 날개를 펴고 하늘을 연습하는 청년 드래곤!", pal: palDragon, grid: makeGrid24([
+      "........................",
+      "......1771......1771....",
+      ".......1221....1221.....",
+      "........1222222221......",
+      ".......122552255221.....",
+      ".....1777122222217771...",
+      "....1777441244421447771.",
+      ".....1114441244421444111",
+      ".......11222444422211...",
+      "........122244442221....",
+      ".........1222222221.....",
+      "..........11222211......",
+      ".........1221..1221.....",
+      ".........1111..1111.....",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................"
+    ])},
+    { id: "d3", name: "메가 스카이 드래곤", stageName: "레전드 완전체", desc: "황금 왕관과 거대한 날개를 가진 하늘의 제왕 드래곤!", pal: palDragon, grid: makeGrid24([
+      "........................",
+      ".......171..171..171....",
+      ".......1777777777771....",
+      "........122222222221....",
+      ".......12255222255221...",
+      ".....177712226622217771.",
+      "....17774412444442144777",
+      "...177744412444442144477",
+      "....11144412244422144411",
+      ".......112222444222211..",
+      "........1222222222221...",
+      ".........11222222211....",
+      ".........1221....1221...",
+      ".........1111....1111...",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................"
+    ])}
+  ];
+}
+
+const PET_LINES = [
+  { id: "turtle", name: "꼬부기 라인", rarity: "normal", unlockText: "기본 알", stages: buildLineSprites("turtle") },
+  { id: "chick", name: "삐약이 라인", rarity: "normal", unlockText: "기본 알", stages: buildLineSprites("chick") },
+  { id: "fox", name: "⚡ [레전드] 번개 여우", rarity: "legend", unlockText: "해금 조건: 1주 완주 1회 또는 3일 연속 출석", stages: buildLineSprites("fox") },
+  { id: "dragon", name: "👑 [레전드] 스카이 드래곤", rarity: "legend", unlockText: "해금 조건: 완전체 2마리 달성 또는 골든타임 5회", stages: buildLineSprites("dragon") }
 ];
 
 // ================= 수찬이 실제 주간 시간표 & 교재 기본 템플릿 =================
@@ -807,7 +844,8 @@ const DEFAULT_STATE = {
   hintLogs: [],
   geminiKey: "",
   firebaseUrl: "",
-  parentPin: "1234"
+  parentPin: "1234",
+  graduatedLock: false
 };
 
 let state = loadState();
@@ -842,7 +880,8 @@ function loadState() {
       hintLogs: p.hintLogs || [],
       unlockedStages: p.unlockedStages || ["t0", "t1", "c0", "c1"],
       graduatedPets: p.graduatedPets || [],
-      parentPin: (p.parentPin || "1234").trim()
+      parentPin: (p.parentPin || "1234").trim(),
+      graduatedLock: Boolean(p.graduatedLock)
     };
     if (fbFromUrl) merged.firebaseUrl = fbFromUrl.trim();
     rolloverDayIfNeeded(merged);
@@ -931,7 +970,7 @@ async function pullFromFirebase(silent = false) {
       const keepFb = state.firebaseUrl;
       const keepGem = state.geminiKey || data.geminiKey || "";
       const keepPin = (state.parentPin || "1234").trim();
-      state = { ...state, ...data, firebaseUrl: keepFb, geminiKey: data.geminiKey || keepGem, parentPin: data.parentPin || keepPin };
+      state = { ...state, ...data, firebaseUrl: keepFb, geminiKey: data.geminiKey || keepGem, parentPin: data.parentPin || keepPin, graduatedLock: Boolean(data.graduatedLock) };
       rolloverDayIfNeeded(state);
       localStorage.setItem("study_gotchi_suchan_v1", JSON.stringify(state));
       renderMain();
@@ -1016,19 +1055,23 @@ function playBeep(type) {
   } catch (e) {}
 }
 
-function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 0) {
+// ================= 24x24 도트 스프라이트 & 실루엣 렌더러 =================
+function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 0, flipX = false) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const ox = Math.floor((canvas.width - 16 * scale) / 2);
-  const oy = Math.floor((canvas.height - 16 * scale) / 2) + bobOffset;
+  const cols = (stageObj.grid && stageObj.grid[0]) ? stageObj.grid[0].length : 24;
+  const rows = stageObj.grid ? stageObj.grid.length : 24;
+  const ox = Math.floor((canvas.width - cols * scale) / 2);
+  const oy = Math.floor((canvas.height - rows * scale) / 2) + bobOffset;
 
-  for (let r = 0; r < 16; r++) {
-    for (let c = 0; c < 16; c++) {
-      const ch = stageObj.grid[r][c];
-      if (ch === ".") continue;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const srcC = flipX ? (cols - 1 - c) : c;
+      const ch = stageObj.grid[r][srcC];
+      if (!ch || ch === ".") continue;
       ctx.fillStyle = silhouette ? "#1e293b" : (stageObj.pal[ch] || "#ffffff");
       ctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
     }
@@ -1036,7 +1079,7 @@ function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 
 
   if (silhouette) {
     ctx.fillStyle = "#94a3b8";
-    ctx.font = `900 ${Math.max(12, scale * 4)}px Arial`;
+    ctx.font = `900 ${Math.max(14, scale * 5)}px Arial`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("?", canvas.width / 2, canvas.height / 2);
@@ -1045,6 +1088,13 @@ function drawPetSprite(canvas, stageObj, scale, silhouette = false, bobOffset = 
 
 let petAnimTimer = null;
 let petFrame = 0;
+let roomWalkX = 112;
+let roomWalkDir = 1;
+let playBoostFrames = 0;
+
+function triggerRoomPlay() {
+  playBoostFrames = 8;
+}
 
 function startPetAnimation() {
   clearInterval(petAnimTimer);
@@ -1052,18 +1102,38 @@ function startPetAnimation() {
     petFrame++;
     const canvas = document.getElementById("lcdPetCanvas");
     if (!canvas) return;
-    const { stage } = getCurrentPetStage();
-    const bob = petFrame % 2 === 0 ? 0 : -3;
-    drawPetSprite(canvas, stage, 5, false, bob);
+    const { stage, stIdx } = getCurrentPetStage();
+
+    if (stIdx > 0) {
+      const stepPx = playBoostFrames > 0 ? 12 : 6;
+      roomWalkX += stepPx * roomWalkDir;
+      if (roomWalkX > 205) { roomWalkX = 205; roomWalkDir = -1; }
+      if (roomWalkX < 18)  { roomWalkX = 18;  roomWalkDir = 1; }
+      if (playBoostFrames > 0) playBoostFrames--;
+    } else {
+      roomWalkX = 112;
+    }
+
+    canvas.style.left = `${roomWalkX}px`;
+    const bob = playBoostFrames > 0
+      ? (petFrame % 2 === 0 ? -7 : 0)
+      : (petFrame % 2 === 0 ? 0 : -3);
+    const flip = stIdx > 0 && roomWalkDir < 0;
+    drawPetSprite(canvas, stage, 4, false, bob, flip);
+
+    const ctx = canvas.getContext("2d");
+    if (playBoostFrames > 0) {
+      ctx.font = "16px Arial";
+      ctx.fillText(petFrame % 2 === 0 ? "💖" : "✨", 10, 22);
+    }
 
     if (state.poopCount > 0) {
-      const ctx = canvas.getContext("2d");
       ctx.font = "16px Arial";
-      ctx.fillText("💩", canvas.width - 22, canvas.height - 8);
+      ctx.fillText("💩", canvas.width - 24, canvas.height - 8);
     }
   };
   renderStep();
-  petAnimTimer = setInterval(renderStep, 550);
+  petAnimTimer = setInterval(renderStep, 480);
 }
 
 function showModal(html) {
@@ -1112,15 +1182,24 @@ function pressBtnA() {
 
 function pressBtnB() {
   playBeep("btn");
+  if (state.graduatedLock) {
+    showModal(`
+      <h2>🏆 완전체 졸업 완료!</h2>
+      <div class="modal-sub">이 펫은 이미 끝까지 자라서 졸업했습니다!<br>더 이상 자라지 않으며 먹이주기는 비활성화되었습니다.<br>[C] 버튼을 눌러 새 알을 부화시켜 보세요!</div>
+      <button class="modal-btn gold" onclick="closeModal()">확인</button>
+    `);
+    return;
+  }
   if (state.goldFood > 0) {
     state.goldFood--;
     state.hunger = Math.min(5, state.hunger + 2);
     state.happy = Math.min(5, state.happy + 2);
     saveState();
     renderMain();
+    triggerRoomPlay();
     showModal(`
-      <h2>🌟 황금 무지개 열매 냠냠!</h2>
-      <div class="modal-sub">자투리 골든타임 특식을 먹고 기분이 최고조에 달했습니다!<br>배부름 +2 · 기분 +2 상승!</div>
+      <h2>🌟 황금 열매 먹고 신나게 놀기!</h2>
+      <div class="modal-sub">방 안에서 폴짝폴짝 뛰며 놀았어요!<br>배부름 +2 · 기분 +2 상승!</div>
       <button class="modal-btn gold" onclick="closeModal()">좋아!</button>
     `);
   } else if (state.food > 0) {
@@ -1129,16 +1208,21 @@ function pressBtnB() {
     state.happy = Math.min(5, state.happy + 1);
     saveState();
     renderMain();
+    triggerRoomPlay();
     showModal(`
-      <h2>🍙 맛있는 간식 냠냠!</h2>
-      <div class="modal-sub">숙제를 해내서 얻은 간식을 맛있게 먹었습니다!<br>배부름 +1 · 기분 +1 상승!</div>
+      <h2>🍙 간식 먹고 방에서 놀기!</h2>
+      <div class="modal-sub">숙제 보상으로 얻은 간식을 먹고 즐겁게 놀았어요!<br>배부름 +1 · 기분 +1 상승!</div>
       <button class="modal-btn" onclick="closeModal()">좋아!</button>
     `);
   } else {
+    state.happy = Math.min(5, state.happy + 1);
+    saveState();
+    renderMain();
+    triggerRoomPlay();
     showModal(`
-      <h2>🍙 먹이가 없어요!</h2>
-      <div class="modal-sub">아래 숙제 리스트에서 공부를 완료하고 인증하면<br>간식(🍙)과 황금열매(🌟)가 생깁니다!</div>
-      <button class="modal-btn" onclick="closeModal()">숙제하러 가기</button>
+      <h2>🎾 방 안에서 같이 놀기!</h2>
+      <div class="modal-sub">펫이 방 안에서 깡총깡총 뛰어놀며 기분이 좋아졌어요!<br>즐거움 +1 (간식·황금열매가 있으면 더 크게 자라요!)</div>
+      <button class="modal-btn" onclick="closeModal()">좋아!</button>
     `);
   }
 }
@@ -1164,8 +1248,21 @@ function pressBtnC() {
       <div class="modal-sub">어제 밀린 숙제를 모두 해결하고 깨끗하게 청소했습니다!</div>
       <button class="modal-btn green" onclick="closeModal()">확인</button>
     `);
-  } else {
+    return;
+  }
+
+  if (state.graduatedLock) {
     openPetSelectModal();
+  } else {
+    const { line, stage } = getCurrentPetStage();
+    showModal(`
+      <h2>🥚 지금 키우는 펫을 끝까지 키워요!</h2>
+      <div class="modal-sub">
+        현재 <strong>${line.name} · ${stage.name}</strong>(${state.petDay}/7일차)를 키우는 중이에요.<br>
+        중간에 알을 바꾸지 않고 <strong>7일 완전체 졸업</strong>까지 함께 키워주세요!
+      </div>
+      <button class="modal-btn" onclick="closeModal()">계속 키우기</button>
+    `);
   }
 }
 
@@ -1198,6 +1295,7 @@ function selectPetLine(lineId) {
   state.petDay = 1;
   state.hunger = 4;
   state.happy = 4;
+  state.graduatedLock = false;
   const firstId = PET_LINES.find(l => l.id === lineId).stages[0].id;
   if (!state.unlockedStages.includes(firstId)) {
     state.unlockedStages.push(firstId);
@@ -1222,11 +1320,12 @@ function renderHomeTab(box) {
   const isGameUnlocked = totalCount > 0 && approvedCount === totalCount;
 
   let speech = "";
-  if (state.poopCount > 0) speech = "💩 어제 못 한 숙제 때문에 배가 아파요! 숙제하고 [C]청소 눌러줘!";
+  if (state.graduatedLock) speech = "🎓 완전체 졸업 완료! [C]로 새 알을 선택하거나 방에서 놀아주세요!";
+  else if (state.poopCount > 0) speech = "💩 어제 못 한 숙제 때문에 배가 아파요! 숙제하고 [C]청소 눌러줘!";
   else if (golden.active) speech = "⚡ 지금 자투리 골든타임! 지금 인증하면 +50P에 황금열매(🌟) 줘요!";
   else if (isGameUnlocked) speech = "🎉 오늘 미션 100% 승인 완료! 게임 30분 입장권이 열렸어요!";
   else if (state.hunger <= 2) speech = "🍙 배가 고파요~ 숙제 1개만 끝내고 간식 주세요!";
-  else speech = `DAY ${state.petDay}/7 성장 중! 오늘 숙제 다 하면 한 단계 더 커요!`;
+  else speech = `DAY ${state.petDay}/7 성장 중! 방에서 걸어다니며 오늘 숙제를 기다려요!`;
 
   let html = `
     <div class="tama-shell">
@@ -1237,24 +1336,23 @@ function renderHomeTab(box) {
       <div class="lcd-bezel">
         <div class="lcd-screen ${state.lcdColorMode ? 'color-mode' : ''}">
           <div class="lcd-top-row">
-            <span>${line.name}</span>
-            <span>${state.streakDays}일 연속🔥</span>
+            <span>🏠 ${line.name}의 방</span>
+            <span>${state.graduatedLock ? '🎓 졸업완료' : state.streakDays + '일 연속🔥'}</span>
           </div>
-          <div class="lcd-mid">
-            <div class="lcd-canvas-wrap">
-              <canvas id="lcdPetCanvas" class="px-canvas" width="110" height="96"></canvas>
+          <div class="lcd-canvas-wrap">
+            <div style="position:absolute;top:6px;left:10px;font-size:13px;opacity:0.85;">🪟</div>
+            <div style="position:absolute;top:6px;right:10px;font-size:13px;opacity:0.85;">🧸</div>
+            <canvas id="lcdPetCanvas" class="px-canvas" width="96" height="96"></canvas>
+          </div>
+          <div class="lcd-info">
+            <div class="pet-name-row">
+              <span>${stage.name}</span>
+              <span class="stage-tag">${stage.stageName}</span>
             </div>
-            <div class="lcd-info">
-              <div class="pet-name-row">
-                <span>${stage.name}</span>
-                <span class="stage-tag">${stage.stageName}</span>
-              </div>
-              <div class="gauges">
-                배부름: ${hearts}<br>
-                즐거움: ${stars}
-              </div>
-              <div class="pet-speech">${speech}</div>
+            <div class="gauges">
+              배부름: ${hearts} · 즐거움: ${stars}
             </div>
+            <div class="pet-speech">${speech}</div>
           </div>
         </div>
       </div>
@@ -1265,11 +1363,11 @@ function renderHomeTab(box) {
         </div>
         <div class="phy-btn-wrap">
           <button class="phy-btn" onclick="pressBtnB()">B</button>
-          <span class="phy-label">먹이주기</span>
+          <span class="phy-label">${state.graduatedLock ? '성장완료' : '놀기/먹이'}</span>
         </div>
         <div class="phy-btn-wrap">
           <button class="phy-btn btn-c" onclick="pressBtnC()">C</button>
-          <span class="phy-label">${state.poopCount > 0 ? '💩청소' : '알바꾸기'}</span>
+          <span class="phy-label">${state.poopCount > 0 ? '💩청소' : (state.graduatedLock ? '🥚새알선택' : '육성중')}</span>
         </div>
       </div>
     </div>
@@ -1468,7 +1566,7 @@ function renderDexTab(box) {
             return `
               <div class="dex-slot ${isOpen ? 'unlocked' : ''} ${line.rarity === 'legend' ? 'legend-slot' : ''}"
                    onclick="inspectDexStage('${line.id}', '${st.id}')">
-                <canvas id="dexCv_${st.id}" class="px-canvas" width="56" height="56"></canvas>
+                <canvas id="dexCv_${st.id}" class="px-canvas" width="64" height="64"></canvas>
                 <div class="dex-slot-name">${isOpen ? st.name : '???'}</div>
               </div>
             `;
@@ -1484,7 +1582,7 @@ function renderDexTab(box) {
     line.stages.forEach(st => {
       const cv = document.getElementById(`dexCv_${st.id}`);
       const isOpen = state.unlockedStages.includes(st.id);
-      drawPetSprite(cv, st, 3, !isOpen, 0);
+      drawPetSprite(cv, st, 2, !isOpen, 0);
     });
   });
 }
@@ -1497,15 +1595,15 @@ function inspectDexStage(lineId, stageId) {
   showModal(`
     <h2>${isOpen ? st.name : '❓ 미발견 그림자 펫'}</h2>
     <div class="modal-sub">${isOpen ? `${line.name} · ${st.stageName}` : `소속: ${line.name} · ${st.stageName}`}</div>
-    <div style="width:110px;height:110px;margin:0 auto 10px;background:#0f172a;border-radius:16px;border:2px solid ${isOpen?'var(--gold)':'#334b78'};display:flex;align-items:center;justify-content:center;">
-      <canvas id="inspectCv" class="px-canvas" width="96" height="96"></canvas>
+    <div style="width:116px;height:116px;margin:0 auto 10px;background:#0f172a;border-radius:16px;border:2px solid ${isOpen?'var(--gold)':'#334b78'};display:flex;align-items:center;justify-content:center;">
+      <canvas id="inspectCv" class="px-canvas" width="104" height="104"></canvas>
     </div>
     <div style="font-size:13px; color:#e2e8f0; margin-bottom:12px;">
       ${isOpen ? st.desc : `그림자 힌트: 알을 선택하고 <strong>${st.stageName}</strong>까지 꾸준히 숙제를 완료하면 정체가 밝혀집니다!`}
     </div>
     <button class="modal-btn" onclick="closeModal()">닫기</button>
   `);
-  drawPetSprite(document.getElementById("inspectCv"), st, 5, !isOpen, 0);
+  drawPetSprite(document.getElementById("inspectCv"), st, 4, !isOpen, 0);
 }
 
 // ================= 탭 3: 수찬이 주간 시간표 & 자투리 골든타임 =================
@@ -1747,7 +1845,7 @@ async function requestAiHint() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            generationConfig: { temperature: 0.05 },
+            generationConfig: { temperature: 0.1 },
             contents: [{ parts }]
           })
         });
@@ -1809,7 +1907,7 @@ async function requestAiHint() {
   out.innerHTML = `${msg}<br>${footerNote}`;
 }
 
-// ================= ⚙️ 엄마·할머니 관리 모드 (4자리 비번 잠금) =================
+// ================= ⚙️ 엄마·할머니 관리 모드 =================
 function verifyParentPinAndOpen() {
   const entered = (document.getElementById("parentPinInput")?.value || "").trim();
   const savedPin = (state.parentPin || "1234").trim();
@@ -1979,7 +2077,8 @@ function approveTask(id) {
     } else {
       const { line, stage } = getCurrentPetStage();
       if (!state.graduatedPets.includes(line.id)) state.graduatedPets.push(line.id);
-      evoAlert = `\n\n🏆 축하합니다! 7일 완주 [${stage.name}] 완전체 졸업! 이제 새 알을 선택할 수 있어요!`;
+      state.graduatedLock = true;
+      evoAlert = `\n\n🏆 축하합니다! 7일 완주 [${stage.name}] 완전체 졸업! 이 펫은 더 자라지 않으며 [C] 버튼으로 새 알을 선택할 수 있어요!`;
     }
   }
 
