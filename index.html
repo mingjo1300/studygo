@@ -1683,8 +1683,7 @@ async function requestAiHint() {
 3. 학생이 스스로 생각해서 풀 수 있도록 현재 [${aiHintStep}단계 힌트]만 초등학생 눈높이로 2~3문장으로 쉽게 설명해 주세요.
    - 1단계 힌트: 지정한 문제에서 구하려는 것이 무엇인지, 어떤 조건(숫자·단서)에 밑줄을 그어야 하는지 독해 길잡이만 주기.
    - 2단계 힌트: 지정한 문제를 풀 때 꼭 필요한 핵심 개념이나 공식(단위 바꾸기, 통분, 가장 큰/작은 식 만들기 원리 등)과 첫 번째 식 세우는 방향 알려주기.
-  - 3단계 힌트: 지정한 문제의 숫자를 아주 작고 쉬운 숫자로 바꾼 비슷한 예시를 하나 들어, 같은 순서로 계산해 보도록 유도하기.
-4. 수식은 절대 $, \div, \times, \Box, \frac 같은 LaTeX 코드를 쓰지 말고, 반드시 일반 기호(+, -, ×, ÷, □, 분수는 1/2 형태)만 사용해 주세요.`;
+   - 3단계 힌트: 지정한 문제의 숫자를 아주 작고 쉬운 숫자로 바꾼 비슷한 예시를 하나 들어, 같은 순서로 계산해 보도록 유도하기.`;
 
     const parts = [{ text: promptText }];
     if (aiProblemImgBase64) {
@@ -1752,26 +1751,8 @@ async function requestAiHint() {
             aiHintStep = 0;
             if (btn) btn.textContent = "💡 1단계 힌트 보기";
           }
-                    const cleanTxt = txt
-            .replace(/\$/g, "")
-            .replace(/\\div/g, "÷")
-            .replace(/\\times/g, "×")
-            .replace(/\\cdot/g, "×")
-            .replace(/\\(?:Box|square|bigcirc)/g, "□")
-            .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "$1/$2")
-            .replace(/\n/g, "<br>");
-                    const cleanTxt = txt
-            .replace(/\$/g, "")
-            .replace(/\\div/g, "÷")
-            .replace(/\\times/g, "×")
-            .replace(/\\cdot/g, "×")
-            .replace(/\\(?:Box|square|bigcirc)/g, "□")
-            .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "$1/$2")
-            .replace(/\n/g, "<br>");
-          out.innerHTML = `<strong style="color:var(--gold);">[${aiHintStep > 0 ? aiHintStep + '단계 ' : ''}AI 선생님 힌트]</strong><br>${cleanTxt}`;
+          out.innerHTML = `<strong style="color:var(--gold);">[${aiHintStep > 0 ? aiHintStep + '단계 ' : ''}AI 선생님 힌트]</strong><br>${txt.replace(/\n/g, "<br>")}`;
           return;
-
-
         }
       } catch (e) {
         if (!firstErrorMsg) firstErrorMsg = "네트워크 연결 오류";
