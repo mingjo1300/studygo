@@ -1356,7 +1356,7 @@ function openProofModal(taskId) {
       <strong>${t.book}</strong> (${t.detail})<br>
       ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 페이지를 사진으로 찍어 보내세요."}
     </div>
-    <input type="file" accept="image/*" capture="environment" id="proofFile" style="display:none;" onchange="handleProofFile(this)">
+    <input type="file" accept="image/*" id="proofFile" style="display:none;" onchange="handleProofFile(this)">
     <button class="modal-btn sec" style="margin-bottom:8px;" onclick="document.getElementById('proofFile').click()">📷 숙제 사진 찍기 / 앨범 선택</button>
     <img id="proofImgPreview" class="proof-preview" style="display:none;">
     <input type="text" id="proofNoteInput" class="form-input" placeholder="한줄 메모 (안 적어도 돼요!)">
@@ -1558,7 +1558,7 @@ function openAiHintModal(prefill = "") {
       타자 칠 필요 없어요! <strong>모르는 문제 페이지를 사진으로 찍으면</strong><br>
       정답은 비밀로 하고 <strong>1단계 → 2단계 → 3단계</strong> 힌트만 알려줄게요!
     </div>
-    <input type="file" accept="image/*" capture="environment" id="aiProblemFile" style="display:none;" onchange="handleAiProblemFile(this)">
+    <input type="file" accept="image/*" id="aiProblemFile" style="display:none;" onchange="handleAiProblemFile(this)">
     <button class="modal-btn gold" style="margin-bottom:8px;" onclick="document.getElementById('aiProblemFile').click()">📷 모르는 문제 페이지 찍기 / 앨범</button>
     <img id="aiImgPreview" class="proof-preview" style="display:none;">
     <input type="text" id="aiProblemInput" class="form-input" value="${prefill}" placeholder="문제 번호만 살짝 (안 적어도 돼요! 예: 3번)">
