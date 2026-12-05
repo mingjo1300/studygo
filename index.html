@@ -934,6 +934,7 @@ async function pullFromFirebase(silent = false) {
       renderMain();
       if (!silent) alert("✅ 최신 숙제·인증 상태를 불러왔습니다!");
     } else if (!silent) {
+      // 아직 서버에 데이터가 없으면 현재 기기 데이터를 초기 업로드
       await syncToFirebaseIfConfigured();
       alert("✅ 클라우드 연결 완료! 현재 목록을 서버에 등록했습니다.");
     }
@@ -1355,7 +1356,7 @@ function openProofModal(taskId) {
     <h2>📸 숙제 완료 인증하기</h2>
     <div class="modal-sub">
       <strong>${t.book}</strong> (${t.detail})<br>
-      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 페이지를 찍거나 앨범에서 골라 보내세요."}
+      ${golden.active ? `<span style="color:var(--gold);font-weight:900;">⚡ 지금 자투리 골든타임! 가산점 +50P & 황금열매(🌟) 지급!</span>` : "다 푼 교재 페이지를 사진으로 찍어 보내세요."}
     </div>
     <input type="file" accept="image/*" id="proofFile" style="display:none;" onchange="handleProofFile(this)">
     <button class="modal-btn sec" style="margin-bottom:8px;" onclick="document.getElementById('proofFile').click()">📷 카메라 촬영 / 🖼️ 앨범에서 선택</button>
@@ -1602,6 +1603,7 @@ function handleAiProblemFile(input) {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
+      // 작은 문제 번호(4-1, 4-2 등)도 선명하게 읽히도록 1000px 너비로 최적화
       const maxW = 1000;
       const scale = Math.min(1, maxW / img.width);
       const c = document.createElement("canvas");
@@ -1676,16 +1678,16 @@ async function requestAiHint() {
     const promptText = `당신은 초등학교 4학년 남학생(수찬이)을 돕는 다정하고 똑똑한 AI 학습 코치입니다.
 [절대 규칙]
 1. 어떤 경우에도 최종 정답, 답 번호, 또는 최종 계산 숫자를 절대 직접 말하지 마세요.
-2. 한 페이지 사진에 여러 문제가 함께 찍혀 있을 수 있습니다.
-   - 학생이 지정한 문제 번호/위치/메모: "${q || "(지정 안 함)"}"
-   - 만약 학생이 특정 문제 번호나 위치(예: "4-2번", "맨 아래 문제")를 적었다면, **반드시 그 문제 하나만** 찾아서 설명하고 다른 번호 문제는 절대 설명하지 마세요. 답변 첫 줄에 \`📌 [확인한 문제: OO번]\`을 먼저 적어주세요.
-   - 만약 학생이 문제 번호를 적지 않았고("${q}"가 비어 있음) 사진에 문제가 2개 이상 보인다면, 엉뚱한 문제를 추측해서 설명하지 말고 사진에 보이는 문제 번호들을 먼저 알려주면서 "사진에 [보이는 번호들] 문제가 함께 있네! 위 칸에 **알고 싶은 문제 번호**를 적고 버튼을 다시 누르면 딱 그 문제만 힌트를 줄게! 😊"라고 다정하게 안내하세요. (단, 사진에 문제가 1개만 있다면 바로 1단계 힌트를 주세요.)
+2. 사진에 여러 문제(예: 4번, 4-1번, 4-2번)가 함께 찍혀 있을 수 있습니다.
+   - 학생이 입력한 문제 지정: "${q || "(지정 안 함)"}"
+   - 학생이 "${q}"에 문제 번호(예: 4-1, 4-2 등)를 적었다면, **오직 그 번호에 해당하는 문제 하나만** 정확히 찾아서 힌트를 주세요. 다른 번호 문제(예: 4-2를 물었는데 4-1을 설명하거나, 4-1을 물었는데 4-2를 설명하는 실수)를 절대 하지 마세요.
+   - 답변 첫 줄에는 반드시 \`📌 [선택한 문제: ${q || "사진 확인"}]\`를 적어주세요. (예: 학생이 "4-1"을 적었으면 첫 줄에 \`📌 [선택한 문제: 4-1번]\`이라고 쓰고, 4-1번 문제 내용만 다루세요.)
+   - 만약 학생이 문제 번호를 전혀 적지 않았고("${q}"가 비어 있음) 사진에 문제가 2개 이상 보인다면, 엉뚱한 문제를 추측해서 풀지 말고 사진에 보이는 문제 번호들을 알려주면서 "위 칸에 알고 싶은 문제 번호를 적고 버튼을 다시 누르면 딱 그 문제만 힌트를 줄게! 😊"라고 안내하세요.
 3. 학생이 스스로 생각해서 풀 수 있도록 현재 [${aiHintStep}단계 힌트]만 초등학생 눈높이로 2~3문장으로 쉽게 설명해 주세요.
    - 1단계 힌트: 지정한 문제에서 구하려는 것이 무엇인지, 어떤 조건(숫자·단서)에 밑줄을 그어야 하는지 독해 길잡이만 주기.
    - 2단계 힌트: 지정한 문제를 풀 때 꼭 필요한 핵심 개념이나 공식(단위 바꾸기, 통분, 가장 큰/작은 식 만들기 원리 등)과 첫 번째 식 세우는 방향 알려주기.
    - 3단계 힌트: 지정한 문제의 숫자를 아주 작고 쉬운 숫자로 바꾼 비슷한 예시를 하나 들어, 같은 순서로 계산해 보도록 유도하기.
 4. 수식은 절대 $, \div, \times, \Box, \frac 같은 LaTeX 코드를 쓰지 말고, 반드시 일반 기호(+, -, ×, ÷, □, 분수는 1/2 형태)만 사용해 주세요.`;
-
 
     const parts = [{ text: promptText }];
     if (aiProblemImgBase64) {
@@ -1736,7 +1738,10 @@ async function requestAiHint() {
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fullModel}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts }] })
+          body: JSON.stringify({
+            generationConfig: { temperature: 0.1 },
+            contents: [{ parts }]
+          })
         });
         const data = await resp.json();
         if (data?.error) {
@@ -1753,7 +1758,15 @@ async function requestAiHint() {
             aiHintStep = 0;
             if (btn) btn.textContent = "💡 1단계 힌트 보기";
           }
-          out.innerHTML = `<strong style="color:var(--gold);">[${aiHintStep > 0 ? aiHintStep + '단계 ' : ''}AI 선생님 힌트]</strong><br>${txt.replace(/\n/g, "<br>")}`;
+          const cleanTxt = txt
+            .replace(/\$/g, "")
+            .replace(/\\div/g, "÷")
+            .replace(/\\times/g, "×")
+            .replace(/\\cdot/g, "×")
+            .replace(/\\(?:Box|square|bigcirc)/g, "□")
+            .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "$1/$2")
+            .replace(/\n/g, "<br>");
+          out.innerHTML = `<strong style="color:var(--gold);">[${aiHintStep > 0 ? aiHintStep + '단계 ' : ''}AI 선생님 힌트]</strong><br>${cleanTxt}`;
           return;
         }
       } catch (e) {
